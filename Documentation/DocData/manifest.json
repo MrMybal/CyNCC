@@ -1,0 +1,1077 @@
+{
+  "schemaVersion": 1,
+  "name": "CyNCC — Cy Neural Caustics Cache",
+  "version": "0.1.0",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {},
+  "pages": [
+    {
+      "id": "build",
+      "title": "Build and link CyNCC",
+      "description": "Set up CyNNL, select a backend and link your application.",
+      "section": "Start here",
+      "parent": "overview",
+      "order": 1,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"source\">Prepare the source trees<a class=\"heading-anchor\" href=\"#/en/build/source\" aria-label=\"Link to Prepare the source trees\">#</a></h2><p>Use a C++20 toolchain with a C compiler, Ninja and CMake 3.25 or newer for the version 6 presets. On Windows, open an x64 developer prompt. Place CyNNL 0.4.0 and CyNCC next to one another.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNNL.git</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNCC.git</span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token builtin class-name\">cd</span> CyNCC</span></code></pre></div><p>For another layout, append <code>-DCYNNL_DIR=...</code> to the configure command with the absolute path to the CyNNL source directory.</p>\n<h2 id=\"cpu\">CPU first<a class=\"heading-anchor\" href=\"#/en/build/cpu\" aria-label=\"Link to CPU first\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/cpu-release <span class=\"token parameter variable\">--parallel</span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest --test-dir build/cpu-release --output-on-failure</span></code></pre></div><p>CTest should run <code>cyncc-tests-cpu</code>. This route needs neither a GPU nor a shader compiler. With CMake 3.23 or 3.24, replace the first command with <code>cmake -S . -B build/cpu-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYNCC_ENABLE_VULKAN=OFF</code>.</p>\n<h2 id=\"gpu\">Vulkan and benchmark<a class=\"heading-anchor\" href=\"#/en/build/gpu\" aria-label=\"Link to Vulkan and benchmark\">#</a></h2><p>Use a Vulkan 1.3 capable driver and a compatible <code>slangc</code>. To select a local compiler, pass <code>-DCYNNL_SLANGC_PATH=...</code> and <code>-DCYNNL_FETCH_SLANG=OFF</code> at configure time. CyNNL can otherwise download its pinned compiler.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/vk-release <span class=\"token parameter variable\">--parallel</span></span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">ctest --test-dir build/vk-release --output-on-failure</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm</span></code></pre></div><p>On Windows, use <code>cyncc-bench.exe</code>. Check <a href=\"#/en/compare/files\">the eight output files</a>. If the executable is missing, verify that <code>CYNCC_BUILD_BENCHMARKS</code> is on and <code>cynnl::vk_headless</code> is available from the source build.</p>\n<h2 id=\"link\">Link a host target<a class=\"heading-anchor\" href=\"#/en/build/link\" aria-label=\"Link to Link a host target\">#</a></h2><p>For an existing target named <code>my_engine</code>, place both checkouts inside <code>external/</code>. Configure the host with <code>-DCYNCC_ENABLE_VULKAN=OFF</code> for CPU only.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-4-L1\" data-line=\"1\"><span class=\"token keyword\">add_subdirectory</span><span class=\"token punctuation\">(</span>external/CyNCC<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-4-L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>my_engine <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">cyncc::core</span><span class=\"token punctuation\">)</span></span></code></pre></div><p>For Vulkan, enable the option and link <code>cyncc::vk</code>, which brings in <code>cyncc::core</code>. To consume an installed CyNNL package, use <code>-DCYNCC_USE_INSTALLED_CYNNL=ON</code> and set <code>CMAKE_PREFIX_PATH</code> to its installation prefix. A package without the headless target skips GPU tests and benchmarks.</p>\n",
+      "text": "Prepare the source trees # Use a C++20 toolchain with a C compiler, Ninja and CMake 3.25 or newer for the version 6 presets. On Windows, open an x64 developer prompt. Place CyNNL 0.4.0 and CyNCC next to one another. sh Copy git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNCC.git cd CyNCC For another layout, append -DCYNNL_DIR=... to the configure command with the absolute path to the CyNNL source directory. CPU first # sh Copy cmake --preset cpu-release cmake --build build/cpu-release --parallel ctest --test-dir build/cpu-release --output-on-failure CTest should run cyncc-tests-cpu . This route needs neither a GPU nor a shader compiler. With CMake 3.23 or 3.24, replace the first command with cmake -S . -B build/cpu-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYNCC_ENABLE_VULKAN=OFF . Vulkan and benchmark # Use a Vulkan 1.3 capable driver and a compatible slangc . To select a local compiler, pass -DCYNNL_SLANGC_PATH=... and -DCYNNL_FETCH_SLANG=OFF at configure time. CyNNL can otherwise download its pinned compiler. sh Copy cmake --preset vk-release cmake --build build/vk-release --parallel ctest --test-dir build/vk-release --output-on-failure ./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm On Windows, use cyncc-bench.exe . Check the eight output files . If the executable is missing, verify that CYNCC_BUILD_BENCHMARKS is on and cynnl::vk_headless is available from the source build. Link a host target # For an existing target named my_engine , place both checkouts inside external/ . Configure the host with -DCYNCC_ENABLE_VULKAN=OFF for CPU only. cmake Copy add_subdirectory ( external/CyNCC ) target_link_libraries ( my_engine PRIVATE cyncc::core ) For Vulkan, enable the option and link cyncc::vk , which brings in cyncc::core . To consume an installed CyNNL package, use -DCYNCC_USE_INSTALLED_CYNNL=ON and set CMAKE_PREFIX_PATH to its installation prefix. A package without the headless target skips GPU tests and benchmarks. git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNCC.git cd CyNCC cmake --preset cpu-release cmake --build build/cpu-release --parallel ctest --test-dir build/cpu-release --output-on-failure cmake --preset vk-release cmake --build build/vk-release --parallel ctest --test-dir build/vk-release --output-on-failure ./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm add_subdirectory(external/CyNCC) target_link_libraries(my_engine PRIVATE cyncc::core)",
+      "headings": [
+        {
+          "id": "source",
+          "text": "Prepare the source trees",
+          "level": 2
+        },
+        {
+          "id": "cpu",
+          "text": "CPU first",
+          "level": 2
+        },
+        {
+          "id": "gpu",
+          "text": "Vulkan and benchmark",
+          "level": 2
+        },
+        {
+          "id": "link",
+          "text": "Link a host target",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-4-L1",
+        "code-4-L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "source",
+          "start": 27,
+          "end": 448
+        },
+        {
+          "anchor": "cpu",
+          "start": 461,
+          "end": 834
+        },
+        {
+          "anchor": "gpu",
+          "start": 858,
+          "end": 1465
+        },
+        {
+          "anchor": "link",
+          "start": 1487,
+          "end": 2013
+        }
+      ],
+      "languages": [
+        "bash",
+        "cmake"
+      ],
+      "code": "git clone https://github.com/MrMybal/CyNNL.git\ngit clone https://github.com/MrMybal/CyNCC.git\ncd CyNCC\ncmake --preset cpu-release\ncmake --build build/cpu-release --parallel\nctest --test-dir build/cpu-release --output-on-failure\ncmake --preset vk-release\ncmake --build build/vk-release --parallel\nctest --test-dir build/vk-release --output-on-failure\n./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm\nadd_subdirectory(external/CyNCC)\ntarget_link_libraries(my_engine PRIVATE cyncc::core)",
+      "assets": [],
+      "links": [
+        "#/en/compare/files"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "compare",
+      "title": "Compare the benchmark renders",
+      "description": "Read the reference images and reproduce the scene locally.",
+      "section": "Image quality",
+      "parent": "tuning",
+      "order": 7,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"reference\">Read the reference<a class=\"heading-anchor\" href=\"#/en/compare/reference\" aria-label=\"Link to Read the reference\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"reference\" data-config=\"{&quot;id&quot;:&quot;reference&quot;,&quot;src&quot;:&quot;assets/cyncc_combined_30f.png&quot;,&quot;compare&quot;:&quot;assets/gt_caustics_10M.png&quot;,&quot;alt&quot;:&quot;Caustic detail in the trained cache and a light tracing reference&quot;,&quot;labels&quot;:[&quot;CyNCC · frame 30&quot;,&quot;10M photons&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyncc_combined_30f.png\" alt=\"Caustic detail in the trained cache and a light tracing reference\" loading=\"lazy\" decoding=\"async\"></figure><p>Use the divider to compare the width of the crossing lines under the water and the curve inside the ring. Both views use the same scene and exposure. The reference uses ten million photons. The cache uses <code>Ultra</code> and 65,536 photons per frame for 30 frames.</p>\n<h2 id=\"baseline\">Interpret the baseline<a class=\"heading-anchor\" href=\"#/en/compare/baseline\" aria-label=\"Link to Interpret the baseline\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"baseline\" data-config=\"{&quot;id&quot;:&quot;baseline&quot;,&quot;src&quot;:&quot;assets/pt_4spp_no_caustics.png&quot;,&quot;compare&quot;:&quot;assets/raw_photons_64k.png&quot;,&quot;alt&quot;:&quot;Path tracing at four samples per pixel and a single photon pass&quot;,&quot;labels&quot;:[&quot;Path tracing · 4 spp&quot;,&quot;65,536 photons&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/pt_4spp_no_caustics.png\" alt=\"Path tracing at four samples per pixel and a single photon pass\" loading=\"lazy\" decoding=\"async\"></figure><p>The path tracing view omits caustics. The photon view reveals where light concentrates. These two passes also shade the objects differently, so use the floor to judge the caustics. For a closer comparison with the cache, use the reference above.</p>\n<h2 id=\"files\">Reproduce the images<a class=\"heading-anchor\" href=\"#/en/compare/files\" aria-label=\"Link to Reproduce the images\">#</a></h2><p>Run the <a href=\"#/en/build/gpu\">Vulkan dump command</a>. Open the 960 × 640 PPM files in <code>out/ppm</code> with a PPM viewer.</p>\n<table>\n<thead>\n<tr>\n<th>Files</th>\n<th>What to inspect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>pt_4spp_no_caustics.ppm</code>, <code>raw_photons_64k.ppm</code></td>\n<td>Base lighting and individual hits</td>\n</tr>\n<tr>\n<td><code>cyncc_combined_30f.ppm</code>, <code>gt_caustics_10M.ppm</code></td>\n<td>Reconstructed light and reference</td>\n</tr>\n<tr>\n<td><code>cyncc_glass_dispersion.ppm</code>, <code>cyncc_cardioid_ring.ppm</code></td>\n<td>Refraction and reflection separately</td>\n</tr>\n<tr>\n<td><code>cyncc_water_wave_t1.ppm</code>, <code>cyncc_water_wave_t2.ppm</code></td>\n<td><a href=\"#/en/tuning/motion\">Movement of the waves</a></td>\n</tr>\n</tbody></table>\n<p>Run <code>cyncc-bench --iters 20</code> without <code>--dump-only</code> to time the GPU stages. Compare trace, resolve, training and query times separately. Changing the raster grid mainly affects the query stage.</p>\n",
+      "text": "Read the reference # Use the divider to compare the width of the crossing lines under the water and the curve inside the ring. Both views use the same scene and exposure. The reference uses ten million photons. The cache uses Ultra and 65,536 photons per frame for 30 frames. Interpret the baseline # The path tracing view omits caustics. The photon view reveals where light concentrates. These two passes also shade the objects differently, so use the floor to judge the caustics. For a closer comparison with the cache, use the reference above. Reproduce the images # Run the Vulkan dump command . Open the 960 × 640 PPM files in out/ppm with a PPM viewer. Files What to inspect pt_4spp_no_caustics.ppm , raw_photons_64k.ppm Base lighting and individual hits cyncc_combined_30f.ppm , gt_caustics_10M.ppm Reconstructed light and reference cyncc_glass_dispersion.ppm , cyncc_cardioid_ring.ppm Refraction and reflection separately cyncc_water_wave_t1.ppm , cyncc_water_wave_t2.ppm Movement of the waves Run cyncc-bench --iters 20 without --dump-only to time the GPU stages. Compare trace, resolve, training and query times separately. Changing the raster grid mainly affects the query stage.",
+      "headings": [
+        {
+          "id": "reference",
+          "text": "Read the reference",
+          "level": 2
+        },
+        {
+          "id": "baseline",
+          "text": "Interpret the baseline",
+          "level": 2
+        },
+        {
+          "id": "files",
+          "text": "Reproduce the images",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "reference",
+          "start": 21,
+          "end": 275
+        },
+        {
+          "anchor": "baseline",
+          "start": 301,
+          "end": 546
+        },
+        {
+          "anchor": "files",
+          "start": 570,
+          "end": 1190
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyncc_combined_30f.png",
+        "assets/gt_caustics_10M.png",
+        "assets/pt_4spp_no_caustics.png",
+        "assets/raw_photons_64k.png"
+      ],
+      "links": [
+        "#/en/build/gpu",
+        "#/en/tuning/motion"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "cpu",
+      "title": "Train your first cache",
+      "description": "Run ten frames of the glass scene and read back RGB irradiance.",
+      "section": "Start here",
+      "parent": "overview",
+      "order": 2,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"example\">A complete CPU example<a class=\"heading-anchor\" href=\"#/en/cpu/example\" aria-label=\"Link to A complete CPU example\">#</a></h2><p>Link this program to <a href=\"#/en/build/link\"><code>cyncc::core</code></a>. The scene provides a light, a glass sphere and a diffuse floor. Keep the session alive across frames and replace the two sample lists each time.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyncc/core/caustic_scene.hpp></span></span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyncc/core/cpu_session.hpp></span></span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;iostream></span></span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;vector></span></span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"> </span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">    <span class=\"token keyword\">using</span> <span class=\"token keyword\">namespace</span> cyncc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\">    <span class=\"token keyword\">auto</span> params <span class=\"token operator\">=</span> <span class=\"token function\">makeSceneParams</span><span class=\"token punctuation\">(</span>CausticScenePreset<span class=\"token double-colon punctuation\">::</span>GlassSphere<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\">    CausticScene <span class=\"token function\">scene</span><span class=\"token punctuation\">(</span>params<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\">    <span class=\"token keyword\">auto</span> cfg <span class=\"token operator\">=</span> <span class=\"token function\">makePresetConfig</span><span class=\"token punctuation\">(</span>NccPreset<span class=\"token double-colon punctuation\">::</span>Balanced<span class=\"token punctuation\">,</span> <span class=\"token function\">makeSceneSpaceParams</span><span class=\"token punctuation\">(</span>params<span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\">    <span class=\"token keyword\">auto</span> cache <span class=\"token operator\">=</span> <span class=\"token class-name\">CpuNccSession</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>cfg<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L12\" data-line=\"12\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>cache<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L13\" data-line=\"13\"> </span><span class=\"code-line\" id=\"L14\" data-line=\"14\">    <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> session <span class=\"token operator\">=</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L15\" data-line=\"15\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>NccPhotonHit<span class=\"token operator\">></span> hits<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L16\" data-line=\"16\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>NccNegativeSample<span class=\"token operator\">></span> candidates<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L17\" data-line=\"17\">    <span class=\"token keyword\">for</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">unsigned</span> frame <span class=\"token operator\">=</span> <span class=\"token number\">0</span><span class=\"token punctuation\">;</span> frame <span class=\"token operator\">&lt;</span> <span class=\"token number\">10</span><span class=\"token punctuation\">;</span> <span class=\"token operator\">++</span>frame<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L18\" data-line=\"18\">        hits<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L19\" data-line=\"19\">        candidates<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L20\" data-line=\"20\">        scene<span class=\"token punctuation\">.</span><span class=\"token function\">traceCausticPhotons</span><span class=\"token punctuation\">(</span><span class=\"token number\">24576</span><span class=\"token punctuation\">,</span> <span class=\"token number\">100</span> <span class=\"token operator\">+</span> frame<span class=\"token punctuation\">,</span> hits<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L21\" data-line=\"21\">        scene<span class=\"token punctuation\">.</span><span class=\"token function\">generateFloorNegativeCandidates</span><span class=\"token punctuation\">(</span><span class=\"token number\">4096</span><span class=\"token punctuation\">,</span> <span class=\"token number\">200</span> <span class=\"token operator\">+</span> frame<span class=\"token punctuation\">,</span> candidates<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L22\" data-line=\"22\">        <span class=\"token keyword\">auto</span> result <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">trainFrame</span><span class=\"token punctuation\">(</span>hits<span class=\"token punctuation\">,</span> candidates<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L23\" data-line=\"23\">        <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>result<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">||</span> hits<span class=\"token punctuation\">.</span><span class=\"token function\">empty</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">2</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L24\" data-line=\"24\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"L25\" data-line=\"25\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> p <span class=\"token operator\">=</span> hits<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L26\" data-line=\"26\">    <span class=\"token keyword\">auto</span> e <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">queryIrradiance</span><span class=\"token punctuation\">(</span>p<span class=\"token punctuation\">.</span>worldPos<span class=\"token punctuation\">,</span> p<span class=\"token punctuation\">.</span>surfaceNormal<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L27\" data-line=\"27\">    std<span class=\"token double-colon punctuation\">::</span>cout <span class=\"token operator\">&lt;&lt;</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">totalTrainSteps</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" | \"</span></span><span class=\"code-line\" id=\"L28\" data-line=\"28\">              <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>x <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" \"</span> <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>y <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" \"</span> <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>z <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L29\" data-line=\"29\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>The first number is the training step count. With <code>Balanced</code>, ten populated frames give 20 steps. The remaining values are the RGB irradiance at the first hit in the last frame. That point can be near the edge of the pattern.</p>\n<h2 id=\"optics\">Trace through glass or metal<a class=\"heading-anchor\" href=\"#/en/cpu/optics\" aria-label=\"Link to Trace through glass or metal\">#</a></h2><p>Include <code>&lt;cyncc/core/optics.hpp&gt;</code> to build your own photon tracer. Start a glass test with <code>cauchyIorRgb(CauchyParams::crownGlass())</code>. It evaluates <code>n(λ) = A + B / λ²</code> at 0.650, 0.550 and 0.450 micrometers for red, green and blue. Set <code>b</code> to zero to isolate the effect of dispersion.</p>\n<p>For each sampled channel, call <code>scatterDielectric</code> with the incoming ray direction, outward normal, refractive index and a uniform random sample. Follow <code>outDir</code> for both outcomes. Total internal reflection gives a reflected ray. For a metal, use <code>reflectRay</code> and weight the flux with <code>fresnelConductorSchlick</code>. Record the hit when the path reaches the diffuse floor.</p>\n<h2 id=\"samples\">Bring your own samples<a class=\"heading-anchor\" href=\"#/en/cpu/samples\" aria-label=\"Link to Bring your own samples\">#</a></h2><ul>\n<li>Each <code>NccPhotonHit</code> carries <code>worldPos</code>, <code>surfaceNormal</code> and <code>fluxRGB</code>. Use the same scene units as the cache bounds. Keep <code>kPhotonFlagValid</code> set on valid hits.</li>\n<li>Supply optional <code>NccNegativeSample</code> candidates across the visible floor, including regions outside the spot. Empty cells teach the network where light should fall away.</li>\n<li>Check <code>result.ok()</code> before reading <code>result.value().stepsExecuted</code> or <code>lastLoss</code>. When <code>setWeightsFrozen(true)</code> is active, the session skips updates. Use <code>resetCache()</code> when replacing the scene.</li>\n</ul>\n<h2 id=\"output\">Irradiance or radiance<a class=\"heading-anchor\" href=\"#/en/cpu/output\" aria-label=\"Link to Irradiance or radiance\">#</a></h2><p><code>queryIrradiance</code> returns zero outside the configured box. Inside it, apply the material response to the returned irradiance. For a batch, give <code>queryBatch</code> one output vector per <code>NccQuery</code> in input order. By default it multiplies irradiance by diffuse albedo, divides by π and applies <code>throughput</code>. With <code>kQueryFlagSkipAlbedo</code> it still applies throughput. Avoid multiplying by the diffuse response twice.</p>\n",
+      "text": "A complete CPU example # Link this program to cyncc::core . The scene provides a light, a glass sphere and a diffuse floor. Keep the session alive across frames and replace the two sample lists each time. cpp Copy # include <cyncc/core/caustic_scene.hpp> # include <cyncc/core/cpu_session.hpp> # include <iostream> # include <vector> int main ( ) { using namespace cyncc ; auto params = makeSceneParams ( CausticScenePreset :: GlassSphere ) ; CausticScene scene ( params ) ; auto cfg = makePresetConfig ( NccPreset :: Balanced , makeSceneSpaceParams ( params ) ) ; auto cache = CpuNccSession :: create ( cfg ) ; if ( ! cache . ok ( ) ) return 1 ; auto & session = cache . value ( ) ; std :: vector < NccPhotonHit > hits ; std :: vector < NccNegativeSample > candidates ; for ( unsigned frame = 0 ; frame < 10 ; ++ frame ) { hits . clear ( ) ; candidates . clear ( ) ; scene . traceCausticPhotons ( 24576 , 100 + frame , hits ) ; scene . generateFloorNegativeCandidates ( 4096 , 200 + frame , candidates ) ; auto result = session . trainFrame ( hits , candidates ) ; if ( ! result . ok ( ) || hits . empty ( ) ) return 2 ; } const auto & p = hits . front ( ) ; auto e = session . queryIrradiance ( p . worldPos , p . surfaceNormal ) ; std :: cout << session . totalTrainSteps ( ) << \" | \" << e . x << \" \" << e . y << \" \" << e . z << '\\n' ; } The first number is the training step count. With Balanced , ten populated frames give 20 steps. The remaining values are the RGB irradiance at the first hit in the last frame. That point can be near the edge of the pattern. Trace through glass or metal # Include <cyncc/core/optics.hpp> to build your own photon tracer. Start a glass test with cauchyIorRgb(CauchyParams::crownGlass()) . It evaluates n(λ) = A + B / λ² at 0.650, 0.550 and 0.450 micrometers for red, green and blue. Set b to zero to isolate the effect of dispersion. For each sampled channel, call scatterDielectric with the incoming ray direction, outward normal, refractive index and a uniform random sample. Follow outDir for both outcomes. Total internal reflection gives a reflected ray. For a metal, use reflectRay and weight the flux with fresnelConductorSchlick . Record the hit when the path reaches the diffuse floor. Bring your own samples # Each NccPhotonHit carries worldPos , surfaceNormal and fluxRGB . Use the same scene units as the cache bounds. Keep kPhotonFlagValid set on valid hits. Supply optional NccNegativeSample candidates across the visible floor, including regions outside the spot. Empty cells teach the network where light should fall away. Check result.ok() before reading result.value().stepsExecuted or lastLoss . When setWeightsFrozen(true) is active, the session skips updates. Use resetCache() when replacing the scene. Irradiance or radiance # queryIrradiance returns zero outside the configured box. Inside it, apply the material response to the returned irradiance. For a batch, give queryBatch one output vector per NccQuery in input order. By default it multiplies irradiance by diffuse albedo, divides by π and applies throughput . With kQueryFlagSkipAlbedo it still applies throughput. Avoid multiplying by the diffuse response twice. #include <cyncc/core/caustic_scene.hpp> #include <cyncc/core/cpu_session.hpp> #include <iostream> #include <vector> int main() { using namespace cyncc; auto params = makeSceneParams(CausticScenePreset::GlassSphere); CausticScene scene(params); auto cfg = makePresetConfig(NccPreset::Balanced, makeSceneSpaceParams(params)); auto cache = CpuNccSession::create(cfg); if (!cache.ok()) return 1; auto& session = cache.value(); std::vector<NccPhotonHit> hits; std::vector<NccNegativeSample> candidates; for (unsigned frame = 0; frame < 10; ++frame) { hits.clear(); candidates.clear(); scene.traceCausticPhotons(24576, 100 + frame, hits); scene.generateFloorNegativeCandidates(4096, 200 + frame, candidates); auto result = session.trainFrame(hits, candidates); if (!result.ok() || hits.empty()) return 2; } const auto& p = hits.front(); auto e = session.queryIrradiance(p.worldPos, p.surfaceNormal); std::cout << session.totalTrainSteps() << \" | \" << e.x << \" \" << e.y << \" \" << e.z << '\\n'; }",
+      "headings": [
+        {
+          "id": "example",
+          "text": "A complete CPU example",
+          "level": 2
+        },
+        {
+          "id": "optics",
+          "text": "Trace through glass or metal",
+          "level": 2
+        },
+        {
+          "id": "samples",
+          "text": "Bring your own samples",
+          "level": 2
+        },
+        {
+          "id": "output",
+          "text": "Irradiance or radiance",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21",
+        "L22",
+        "L23",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29"
+      ],
+      "searchSections": [
+        {
+          "anchor": "example",
+          "start": 25,
+          "end": 1565
+        },
+        {
+          "anchor": "optics",
+          "start": 1597,
+          "end": 2234
+        },
+        {
+          "anchor": "samples",
+          "start": 2260,
+          "end": 2763
+        },
+        {
+          "anchor": "output",
+          "start": 2789,
+          "end": 3185
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "#include <cyncc/core/caustic_scene.hpp>\n#include <cyncc/core/cpu_session.hpp>\n#include <iostream>\n#include <vector>\n\nint main() {\n    using namespace cyncc;\n    auto params = makeSceneParams(CausticScenePreset::GlassSphere);\n    CausticScene scene(params);\n    auto cfg = makePresetConfig(NccPreset::Balanced, makeSceneSpaceParams(params));\n    auto cache = CpuNccSession::create(cfg);\n    if (!cache.ok()) return 1;\n\n    auto& session = cache.value();\n    std::vector<NccPhotonHit> hits;\n    std::vector<NccNegativeSample> candidates;\n    for (unsigned frame = 0; frame < 10; ++frame) {\n        hits.clear();\n        candidates.clear();\n        scene.traceCausticPhotons(24576, 100 + frame, hits);\n        scene.generateFloorNegativeCandidates(4096, 200 + frame, candidates);\n        auto result = session.trainFrame(hits, candidates);\n        if (!result.ok() || hits.empty()) return 2;\n    }\n    const auto& p = hits.front();\n    auto e = session.queryIrradiance(p.worldPos, p.surfaceNormal);\n    std::cout << session.totalTrainSteps() << \" | \"\n              << e.x << \" \" << e.y << \" \" << e.z << '\\n';\n}",
+      "assets": [],
+      "links": [
+        "#/en/build/link"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "How CyNCC renders caustics",
+      "description": "Follow the light from a specular surface to the diffuse point you shade.",
+      "section": "Start here",
+      "order": 0,
+      "revision": "1",
+      "locale": "en",
+      "html": "<p>Look at the arc inside the gold ring and the thin lines under the water. Light reaches these parts of the floor after a reflection or a refraction. These concentrated patches of light are <strong>caustics</strong>.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"floor\" data-config=\"{&quot;id&quot;:&quot;floor&quot;,&quot;src&quot;:&quot;assets/raw_photons_64k.png&quot;,&quot;compare&quot;:&quot;assets/cyncc_combined_30f.png&quot;,&quot;alt&quot;:&quot;Photon hits and the reconstructed pattern on a checkerboard floor&quot;,&quot;labels&quot;:[&quot;Raw photons&quot;,&quot;CyNCC · frame 30&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/raw_photons_64k.png\" alt=\"Photon hits and the reconstructed pattern on a checkerboard floor\" loading=\"lazy\" decoding=\"async\"></figure><p>Move the divider across the ring. On one side each colored dot is a photon contribution from a single frame. On the other, the cache has learned the shape of the arc over 30 frames.</p>\n<h2 id=\"inputs\">What the renderer supplies<a class=\"heading-anchor\" href=\"#/en/overview/inputs\" aria-label=\"Link to What the renderer supplies\">#</a></h2><p>Trace photons from a light through one or more specular events to a diffuse receiver. Store the hit position, surface normal and RGB flux. CyNCC groups hits in space, estimates irradiance and trains a small CyNNL network. At shading time the network takes a world position and a normal. The material can then apply its diffuse response.</p>\n<aside class=\"content-callout tip\" role=\"note\"><strong>Count each light path once</strong><p>If the path tracer already estimates the same light → specular → diffuse paths, exclude that contribution before adding the cache. Keep direct lighting and unrelated indirect paths.</p>\n</aside><h2 id=\"paths\">Choose a starting point<a class=\"heading-anchor\" href=\"#/en/overview/paths\" aria-label=\"Link to Choose a starting point\">#</a></h2><ul>\n<li><a href=\"#/en/build/cpu\">Build the library</a> and <a href=\"#/en/cpu/example\">run a glass sphere on the CPU</a> without a GPU.</li>\n<li><a href=\"#/en/vulkan/frame\">Record a Vulkan frame</a> and shade <a href=\"#/en/queries/queue\">a query queue or a single hit</a>.</li>\n<li><a href=\"#/en/raster/layout\">Use the G-buffer</a> in a deferred renderer.</li>\n<li><a href=\"#/en/compare/reference\">Compare the images</a> and <a href=\"#/en/tuning/presets\">tune the cache</a>.</li>\n</ul>\n",
+      "text": "Look at the arc inside the gold ring and the thin lines under the water. Light reaches these parts of the floor after a reflection or a refraction. These concentrated patches of light are caustics . Move the divider across the ring. On one side each colored dot is a photon contribution from a single frame. On the other, the cache has learned the shape of the arc over 30 frames. What the renderer supplies # Trace photons from a light through one or more specular events to a diffuse receiver. Store the hit position, surface normal and RGB flux. CyNCC groups hits in space, estimates irradiance and trains a small CyNNL network. At shading time the network takes a world position and a normal. The material can then apply its diffuse response. Count each light path once If the path tracer already estimates the same light → specular → diffuse paths, exclude that contribution before adding the cache. Keep direct lighting and unrelated indirect paths. Choose a starting point # Build the library and run a glass sphere on the CPU without a GPU. Record a Vulkan frame and shade a query queue or a single hit . Use the G-buffer in a deferred renderer. Compare the images and tune the cache .",
+      "headings": [
+        {
+          "id": "inputs",
+          "text": "What the renderer supplies",
+          "level": 2
+        },
+        {
+          "id": "paths",
+          "text": "Choose a starting point",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "inputs",
+          "start": 410,
+          "end": 955
+        },
+        {
+          "anchor": "paths",
+          "start": 982,
+          "end": 1193
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/raw_photons_64k.png",
+        "assets/cyncc_combined_30f.png"
+      ],
+      "links": [
+        "#/en/build/cpu",
+        "#/en/cpu/example",
+        "#/en/vulkan/frame",
+        "#/en/queries/queue",
+        "#/en/raster/layout",
+        "#/en/compare/reference",
+        "#/en/tuning/presets"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "queries",
+      "title": "Evaluate a queue or a single hit",
+      "description": "Choose wavefront accumulation or call the public Slang module from your shader.",
+      "section": "Rendering",
+      "parent": "vulkan",
+      "order": 4,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"queue\">Wavefront queues<a class=\"heading-anchor\" href=\"#/en/queries/queue\" aria-label=\"Link to Wavefront queues\">#</a></h2><p>After <a href=\"#/en/vulkan/frame\">starting the frame</a>, write one <code>NccQuery</code> per diffuse hit to <code>queryBuffer()</code> and publish the count in <code>queryCountBuffer()</code>. Set <code>pixelIndex = y * width + x</code> and supply the world position, normal, diffuse albedo and path throughput. Initialize <code>hdr</code> as a storage buffer with one <code>float4</code> per pixel.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordQueryIndirect</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> hdr<span class=\"token punctuation\">,</span> width <span class=\"token operator\">*</span> height<span class=\"token punctuation\">,</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> status<span class=\"token punctuation\">;</span></span></code></pre></div><p>The third argument is the output pixel capacity. The fourth selects the exponential moving average (EMA) of the weights. The pass culls out-of-bounds hits and adds valid contributions to RGB, preserving alpha.</p>\n<aside class=\"content-callout warning\" role=\"note\"><strong>One writer per pixel</strong><p>The composite shader reads and writes a pixel without an atomic add. Even with <code>useAtomicAccum</code> set, merge duplicate indices first or split them into synchronized passes.</p>\n</aside><h2 id=\"inline\">Inline Slang<a class=\"heading-anchor\" href=\"#/en/queries/inline\" aria-label=\"Link to Inline Slang\">#</a></h2><p>Add both projects’ <code>shaders/public</code> folders to the Slang module search path. With device addresses enabled, pass <code>session.deviceDataAddress()</code> to the shader after <code>recordBeginFrame</code> has populated the device data. Verify that the address is nonzero.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>hlsl</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-hlsl\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">import cyncc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">float3</span> <span class=\"token function\">sampleCaustic</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">float3</span> p<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float3</span> n<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float3</span> albedo<span class=\"token punctuation\">,</span> <span class=\"token class-name\">uint64_t</span> address<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">    NccDeviceData data <span class=\"token operator\">=</span> <span class=\"token function\">cynccLoadDeviceData</span><span class=\"token punctuation\">(</span>address<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">    <span class=\"token keyword\">return</span> <span class=\"token function\">cynccEvalInlineDevice</span><span class=\"token punctuation\">(</span>p<span class=\"token punctuation\">,</span> n<span class=\"token punctuation\">,</span> albedo<span class=\"token punctuation\">,</span> data<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>The result already includes albedo and, by default, division by π. Apply only the remaining path weight. For a renderer with bound buffers, use <code>inlineWeights()</code> and <code>cynccEvalInline</code>. To evaluate an array of hits separately, <code>recordInlineEval</code> writes one <code>float4</code> per sample. Check <code>supportsInlineCoopVec()</code> before selecting <code>cyncc_coopvec</code>.</p>\n",
+      "text": "Wavefront queues # After starting the frame , write one NccQuery per diffuse hit to queryBuffer() and publish the count in queryCountBuffer() . Set pixelIndex = y * width + x and supply the world position, normal, diffuse albedo and path throughput. Initialize hdr as a storage buffer with one float4 per pixel. cpp Copy auto status = session . recordQueryIndirect ( cmd , hdr , width * height , true ) ; if ( ! status . ok ( ) ) return status ; The third argument is the output pixel capacity. The fourth selects the exponential moving average (EMA) of the weights. The pass culls out-of-bounds hits and adds valid contributions to RGB, preserving alpha. One writer per pixel The composite shader reads and writes a pixel without an atomic add. Even with useAtomicAccum set, merge duplicate indices first or split them into synchronized passes. Inline Slang # Add both projects’ shaders/public folders to the Slang module search path. With device addresses enabled, pass session.deviceDataAddress() to the shader after recordBeginFrame has populated the device data. Verify that the address is nonzero. hlsl Copy import cyncc ; float3 sampleCaustic ( float3 p , float3 n , float3 albedo , uint64_t address ) { NccDeviceData data = cynccLoadDeviceData ( address ) ; return cynccEvalInlineDevice ( p , n , albedo , data ) ; } The result already includes albedo and, by default, division by π. Apply only the remaining path weight. For a renderer with bound buffers, use inlineWeights() and cynccEvalInline . To evaluate an array of hits separately, recordInlineEval writes one float4 per sample. Check supportsInlineCoopVec() before selecting cyncc_coopvec . auto status = session.recordQueryIndirect(cmd, hdr, width * height, true); if (!status.ok()) return status; import cyncc; float3 sampleCaustic(float3 p, float3 n, float3 albedo, uint64_t address) { NccDeviceData data = cynccLoadDeviceData(address); return cynccEvalInlineDevice(p, n, albedo, data); }",
+      "headings": [
+        {
+          "id": "queue",
+          "text": "Wavefront queues",
+          "level": 2
+        },
+        {
+          "id": "inline",
+          "text": "Inline Slang",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "queue",
+          "start": 19,
+          "end": 845
+        },
+        {
+          "anchor": "inline",
+          "start": 861,
+          "end": 1657
+        }
+      ],
+      "languages": [
+        "cpp",
+        "hlsl"
+      ],
+      "code": "auto status = session.recordQueryIndirect(cmd, hdr, width * height, true);\nif (!status.ok()) return status;\nimport cyncc;\n\nfloat3 sampleCaustic(float3 p, float3 n, float3 albedo, uint64_t address)\n{\n    NccDeviceData data = cynccLoadDeviceData(address);\n    return cynccEvalInlineDevice(p, n, albedo, data);\n}",
+      "assets": [],
+      "links": [
+        "#/en/vulkan/frame"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "raster",
+      "title": "Composite a G-buffer",
+      "description": "Pack three buffer slices and select the spacing between samples.",
+      "section": "Rendering",
+      "parent": "vulkan",
+      "order": 5,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"layout\">Input layout<a class=\"heading-anchor\" href=\"#/en/raster/layout\" aria-label=\"Link to Input layout\">#</a></h2><p>Each slice of <code>RasterCausticsInputs</code> holds <code>width × height</code> consecutive <code>float4</code> values in row-major order. The three arrays describe the same pixels. Use the same coordinate system as the photons.</p>\n<table>\n<thead>\n<tr>\n<th>Buffer</th>\n<th>xyz</th>\n<th>w</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>gbufferPosRough</code></td>\n<td>World position</td>\n<td>Roughness</td>\n</tr>\n<tr>\n<td><code>gbufferNormalValid</code></td>\n<td>World normal</td>\n<td>1 for a diffuse receiver, 0 to skip</td>\n</tr>\n<tr>\n<td><code>gbufferAlbedoDepth</code></td>\n<td>Diffuse RGB albedo</td>\n<td>Positive linear depth</td>\n</tr>\n</tbody></table>\n<p>Start with a full-size <code>float4</code> output. To add caustics over direct light, initialize that buffer with direct light first. For a separate caustics layer leave <code>additiveComposite</code> at its default value of <code>false</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>RasterCausticsInputs inputs<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">inputs<span class=\"token punctuation\">.</span>width <span class=\"token operator\">=</span> width<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">inputs<span class=\"token punctuation\">.</span>height <span class=\"token operator\">=</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">inputs<span class=\"token punctuation\">.</span>gbufferPosRough <span class=\"token operator\">=</span> positions<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">inputs<span class=\"token punctuation\">.</span>gbufferNormalValid <span class=\"token operator\">=</span> normals<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">inputs<span class=\"token punctuation\">.</span>gbufferAlbedoDepth <span class=\"token operator\">=</span> materials<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">inputs<span class=\"token punctuation\">.</span>resolution <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>RasterCausticsResolution<span class=\"token double-colon punctuation\">::</span>Half<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\">inputs<span class=\"token punctuation\">.</span>additiveComposite <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"><span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordRasterCaustics</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> inputs<span class=\"token punctuation\">,</span> hdr<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> status<span class=\"token punctuation\">;</span></span></code></pre></div><h2 id=\"stride\">Sampling cost<a class=\"heading-anchor\" href=\"#/en/raster/stride\" aria-label=\"Link to Sampling cost\">#</a></h2><table>\n<thead>\n<tr>\n<th>Resolution</th>\n<th>Spacing in x and y</th>\n<th>Grid at 1920 × 1080</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Full</code></td>\n<td>1 pixel</td>\n<td>1920 × 1080</td>\n</tr>\n<tr>\n<td><code>Half</code></td>\n<td>2 pixels</td>\n<td>960 × 540</td>\n</tr>\n<tr>\n<td><code>Quarter</code></td>\n<td>4 pixels</td>\n<td>480 × 270</td>\n</tr>\n</tbody></table>\n<p>The shader samples near the center of each block. It discards invalid receivers and positions outside the box. Reduced grids use a bilateral upsampling pass. If a thin edge disappears, compare against <code>Full</code>. If light spills across a depth boundary, check linear depth before reducing <code>bilateralDepthSigma</code>. Increasing <code>bilateralNormalPower</code> gives more weight to similar normals.</p>\n",
+      "text": "Input layout # Each slice of RasterCausticsInputs holds width × height consecutive float4 values in row-major order. The three arrays describe the same pixels. Use the same coordinate system as the photons. Buffer xyz w gbufferPosRough World position Roughness gbufferNormalValid World normal 1 for a diffuse receiver, 0 to skip gbufferAlbedoDepth Diffuse RGB albedo Positive linear depth Start with a full-size float4 output. To add caustics over direct light, initialize that buffer with direct light first. For a separate caustics layer leave additiveComposite at its default value of false . cpp Copy cyncc :: vk :: RasterCausticsInputs inputs { } ; inputs . width = width ; inputs . height = height ; inputs . gbufferPosRough = positions ; inputs . gbufferNormalValid = normals ; inputs . gbufferAlbedoDepth = materials ; inputs . resolution = cyncc :: vk :: RasterCausticsResolution :: Half ; inputs . additiveComposite = true ; auto status = session . recordRasterCaustics ( cmd , inputs , hdr ) ; if ( ! status . ok ( ) ) return status ; Sampling cost # Resolution Spacing in x and y Grid at 1920 × 1080 Full 1 pixel 1920 × 1080 Half 2 pixels 960 × 540 Quarter 4 pixels 480 × 270 The shader samples near the center of each block. It discards invalid receivers and positions outside the box. Reduced grids use a bilateral upsampling pass. If a thin edge disappears, compare against Full . If light spills across a depth boundary, check linear depth before reducing bilateralDepthSigma . Increasing bilateralNormalPower gives more weight to similar normals. cyncc::vk::RasterCausticsInputs inputs{}; inputs.width = width; inputs.height = height; inputs.gbufferPosRough = positions; inputs.gbufferNormalValid = normals; inputs.gbufferAlbedoDepth = materials; inputs.resolution = cyncc::vk::RasterCausticsResolution::Half; inputs.additiveComposite = true; auto status = session.recordRasterCaustics(cmd, inputs, hdr); if (!status.ok()) return status;",
+      "headings": [
+        {
+          "id": "layout",
+          "text": "Input layout",
+          "level": 2
+        },
+        {
+          "id": "stride",
+          "text": "Sampling cost",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10"
+      ],
+      "searchSections": [
+        {
+          "anchor": "layout",
+          "start": 15,
+          "end": 1045
+        },
+        {
+          "anchor": "stride",
+          "start": 1062,
+          "end": 1563
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyncc::vk::RasterCausticsInputs inputs{};\ninputs.width = width;\ninputs.height = height;\ninputs.gbufferPosRough = positions;\ninputs.gbufferNormalValid = normals;\ninputs.gbufferAlbedoDepth = materials;\ninputs.resolution = cyncc::vk::RasterCausticsResolution::Half;\ninputs.additiveComposite = true;\nauto status = session.recordRasterCaustics(cmd, inputs, hdr);\nif (!status.ok()) return status;",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "tuning",
+      "title": "Tune detail and motion",
+      "description": "Adjust density, model capacity and temporal response one variable at a time.",
+      "section": "Image quality",
+      "order": 6,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"presets\">Start with a preset<a class=\"heading-anchor\" href=\"#/en/tuning/presets\" aria-label=\"Link to Start with a preset\">#</a></h2><p>Call <code>makePresetConfig</code> with the smallest box enclosing the receivers throughout the motion. A box that clips the floor produces a hard boundary. Start with <code>Balanced</code>. Compare the same camera and photon budget before changing model size.</p>\n<table>\n<thead>\n<tr>\n<th>Preset</th>\n<th>Levels × features</th>\n<th>Hash size</th>\n<th>Normal</th>\n<th>Layers × width</th>\n<th>Steps/frame</th>\n<th>Cell size</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Lite</code></td>\n<td>8 × 2</td>\n<td>2¹³</td>\n<td>XYZ</td>\n<td>2 × 16</td>\n<td>1</td>\n<td>0.030</td>\n</tr>\n<tr>\n<td><code>Balanced</code></td>\n<td>10 × 2</td>\n<td>2¹⁴</td>\n<td>SH</td>\n<td>2 × 32</td>\n<td>2</td>\n<td>0.025</td>\n</tr>\n<tr>\n<td><code>Ultra</code></td>\n<td>12 × 2</td>\n<td>2¹⁵</td>\n<td>SH</td>\n<td>3 × 64</td>\n<td>2</td>\n<td>0.022</td>\n</tr>\n</tbody></table>\n<p>SH denotes spherical harmonics. Cell size uses world units. The grid for photon density and the learned position encoding have separate settings.</p>\n<h2 id=\"detail\">Recover a thin highlight<a class=\"heading-anchor\" href=\"#/en/tuning/detail\" aria-label=\"Link to Recover a thin highlight\">#</a></h2><p>First inspect the <a href=\"#/en/overview/inputs\">raw hits</a>. If the pattern is sparse, increase the photon budget before shrinking <code>density.fineCellSize</code>. Below <code>minFinePhotons</code>, the estimator draws on a coarser grid with twice the cell width. If bright peaks flatten, compare the training clamp <code>density.maxIrradianceClamp</code> and the output limit <code>space.maxCausticIrradiance</code>.</p>\n<h2 id=\"motion\">Diagnose trails<a class=\"heading-anchor\" href=\"#/en/tuning/motion\" aria-label=\"Link to Diagnose trails\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"waves\" data-config=\"{&quot;id&quot;:&quot;waves&quot;,&quot;src&quot;:&quot;assets/cyncc_water_wave_t1.png&quot;,&quot;compare&quot;:&quot;assets/cyncc_water_wave_t2.png&quot;,&quot;alt&quot;:&quot;Two positions of the caustic bands beneath moving water&quot;,&quot;labels&quot;:[&quot;0.00 s&quot;,&quot;1.50 s&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyncc_water_wave_t1.png\" alt=\"Two positions of the caustic bands beneath moving water\" loading=\"lazy\" decoding=\"async\"></figure><p>Follow the bright ridge left of center as the surface moves. If an old position remains lit, supply negative candidates there and check that training is active. Compare a CPU query with <code>useEma=false</code> to the smoothed result. If the current weights react faster, try lowering <code>emaDecay</code> slightly and watch for flicker. Keep the session across ordinary animation. Reset it on a scene replacement.</p>\n",
+      "text": "Start with a preset # Call makePresetConfig with the smallest box enclosing the receivers throughout the motion. A box that clips the floor produces a hard boundary. Start with Balanced . Compare the same camera and photon budget before changing model size. Preset Levels × features Hash size Normal Layers × width Steps/frame Cell size Lite 8 × 2 2¹³ XYZ 2 × 16 1 0.030 Balanced 10 × 2 2¹⁴ SH 2 × 32 2 0.025 Ultra 12 × 2 2¹⁵ SH 3 × 64 2 0.022 SH denotes spherical harmonics. Cell size uses world units. The grid for photon density and the learned position encoding have separate settings. Recover a thin highlight # First inspect the raw hits . If the pattern is sparse, increase the photon budget before shrinking density.fineCellSize . Below minFinePhotons , the estimator draws on a coarser grid with twice the cell width. If bright peaks flatten, compare the training clamp density.maxIrradianceClamp and the output limit space.maxCausticIrradiance . Diagnose trails # Follow the bright ridge left of center as the surface moves. If an old position remains lit, supply negative candidates there and check that training is active. Compare a CPU query with useEma=false to the smoothed result. If the current weights react faster, try lowering emaDecay slightly and watch for flicker. Keep the session across ordinary animation. Reset it on a scene replacement.",
+      "headings": [
+        {
+          "id": "presets",
+          "text": "Start with a preset",
+          "level": 2
+        },
+        {
+          "id": "detail",
+          "text": "Recover a thin highlight",
+          "level": 2
+        },
+        {
+          "id": "motion",
+          "text": "Diagnose trails",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "presets",
+          "start": 22,
+          "end": 589
+        },
+        {
+          "anchor": "detail",
+          "start": 617,
+          "end": 955
+        },
+        {
+          "anchor": "motion",
+          "start": 974,
+          "end": 1364
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyncc_water_wave_t1.png",
+        "assets/cyncc_water_wave_t2.png"
+      ],
+      "links": [
+        "#/en/overview/inputs"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "vulkan",
+      "title": "Record a Vulkan frame",
+      "description": "Size the buffers, initialize the weights and order the commands.",
+      "section": "Rendering",
+      "order": 3,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"create\">Create a session<a class=\"heading-anchor\" href=\"#/en/vulkan/create\" aria-label=\"Link to Create a session\">#</a></h2><p>Link <code>cyncc::vk</code> and include <code>&lt;cyncc/vk/session.hpp&gt;</code>. The following excerpt assumes a function returning <code>cyncc::Status</code>, an existing CyNNL Vulkan context <code>ctx</code>, a queue and command pool, a scene volume <code>space</code> and a nonzero image extent. Keep the context alive through the session&#39;s last GPU use.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>VkNccCreateInfo info<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">info<span class=\"token punctuation\">.</span>config <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">makePresetConfig</span><span class=\"token punctuation\">(</span>cyncc<span class=\"token double-colon punctuation\">::</span>NccPreset<span class=\"token double-colon punctuation\">::</span>Balanced<span class=\"token punctuation\">,</span> space<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">info<span class=\"token punctuation\">.</span>maxPhotons <span class=\"token operator\">=</span> <span class=\"token number\">65536</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">info<span class=\"token punctuation\">.</span>maxNegatives <span class=\"token operator\">=</span> <span class=\"token number\">16384</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">info<span class=\"token punctuation\">.</span>maxQueries <span class=\"token operator\">=</span> width <span class=\"token operator\">*</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">info<span class=\"token punctuation\">.</span>maxRasterWidth <span class=\"token operator\">=</span> width<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">info<span class=\"token punctuation\">.</span>maxRasterHeight <span class=\"token operator\">=</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\"><span class=\"token keyword\">auto</span> cache <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">VkNccSession</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>ctx<span class=\"token punctuation\">,</span> info<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>cache<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> session <span class=\"token operator\">=</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">auto</span> st <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">resetCache</span><span class=\"token punctuation\">(</span>queue<span class=\"token punctuation\">,</span> pool<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span> <span class=\"token operator\">!</span>st<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> st<span class=\"token punctuation\">;</span></span></code></pre></div><p>Set <code>info.deviceAddressBuffers = true</code> before creation for the <a href=\"#/en/queries/inline\">device address path</a> on compatible hardware. The synchronous reset belongs at initialization. To schedule a later reset in a command buffer, reserve a <code>StagingRange</code> using <code>uploadStagingBytes()</code> and call <code>recordResetCache</code>.</p>\n<h2 id=\"frame\">Order one frame<a class=\"heading-anchor\" href=\"#/en/vulkan/frame\" aria-label=\"Link to Order one frame\">#</a></h2><ol>\n<li>Wait until the frame slot is reusable. Call <code>beginFrame(slot)</code> and then <code>recordBeginFrame(cmd)</code>. The latter clears the photon, negative and query counters.</li>\n<li>Write <code>NccPhotonHit</code> records to <code>photonBuffer()</code> and optional candidates to <code>negativeBuffer()</code>. Update their count buffers. Keep each write inside its allocation.</li>\n<li>Make the producer writes visible to compute. Call <code>recordTrain(cmd)</code> and check the returned status. This resolves the density targets and records the network updates.</li>\n<li>Choose <a href=\"#/en/queries/queue\">queued or inline evaluation</a> or <a href=\"#/en/raster/layout\">raster evaluation</a>. Submit the command buffer through the host. Synchronize before consuming the output or reusing storage.</li>\n</ol>\n<h2 id=\"inspect\">Inspect intermediate data<a class=\"heading-anchor\" href=\"#/en/vulkan/inspect\" aria-label=\"Link to Inspect intermediate data\">#</a></h2><p>Use <code>recordResolveTargetsOnly</code> in place of training to examine <code>resolvedTrainCountBuffer()</code>, <code>resolvedTrainInputsBuffer()</code> and <code>resolvedTrainTargetsBuffer()</code>. Each sample has six input floats and three target floats. For external shaders, build with <code>CYNCC_EMBED_SPIRV=OFF</code>, load the runtime files with <code>SpirvLibrary::loadDirectory</code> and supply the library through <code>info.shaderSource</code>.</p>\n",
+      "text": "Create a session # Link cyncc::vk and include <cyncc/vk/session.hpp> . The following excerpt assumes a function returning cyncc::Status , an existing CyNNL Vulkan context ctx , a queue and command pool, a scene volume space and a nonzero image extent. Keep the context alive through the session's last GPU use. cpp Copy cyncc :: vk :: VkNccCreateInfo info { } ; info . config = cyncc :: makePresetConfig ( cyncc :: NccPreset :: Balanced , space ) ; info . maxPhotons = 65536 ; info . maxNegatives = 16384 ; info . maxQueries = width * height ; info . maxRasterWidth = width ; info . maxRasterHeight = height ; auto cache = cyncc :: vk :: VkNccSession :: create ( ctx , info ) ; if ( ! cache . ok ( ) ) return cache . status ( ) ; auto & session = cache . value ( ) ; if ( auto st = session . resetCache ( queue , pool ) ; ! st . ok ( ) ) return st ; Set info.deviceAddressBuffers = true before creation for the device address path on compatible hardware. The synchronous reset belongs at initialization. To schedule a later reset in a command buffer, reserve a StagingRange using uploadStagingBytes() and call recordResetCache . Order one frame # Wait until the frame slot is reusable. Call beginFrame(slot) and then recordBeginFrame(cmd) . The latter clears the photon, negative and query counters. Write NccPhotonHit records to photonBuffer() and optional candidates to negativeBuffer() . Update their count buffers. Keep each write inside its allocation. Make the producer writes visible to compute. Call recordTrain(cmd) and check the returned status. This resolves the density targets and records the network updates. Choose queued or inline evaluation or raster evaluation . Submit the command buffer through the host. Synchronize before consuming the output or reusing storage. Inspect intermediate data # Use recordResolveTargetsOnly in place of training to examine resolvedTrainCountBuffer() , resolvedTrainInputsBuffer() and resolvedTrainTargetsBuffer() . Each sample has six input floats and three target floats. For external shaders, build with CYNCC_EMBED_SPIRV=OFF , load the runtime files with SpirvLibrary::loadDirectory and supply the library through info.shaderSource . cyncc::vk::VkNccCreateInfo info{}; info.config = cyncc::makePresetConfig(cyncc::NccPreset::Balanced, space); info.maxPhotons = 65536; info.maxNegatives = 16384; info.maxQueries = width * height; info.maxRasterWidth = width; info.maxRasterHeight = height; auto cache = cyncc::vk::VkNccSession::create(ctx, info); if (!cache.ok()) return cache.status(); auto& session = cache.value(); if (auto st = session.resetCache(queue, pool); !st.ok()) return st;",
+      "headings": [
+        {
+          "id": "create",
+          "text": "Create a session",
+          "level": 2
+        },
+        {
+          "id": "frame",
+          "text": "Order one frame",
+          "level": 2
+        },
+        {
+          "id": "inspect",
+          "text": "Inspect intermediate data",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11"
+      ],
+      "searchSections": [
+        {
+          "anchor": "create",
+          "start": 19,
+          "end": 1128
+        },
+        {
+          "anchor": "frame",
+          "start": 1147,
+          "end": 1784
+        },
+        {
+          "anchor": "inspect",
+          "start": 1813,
+          "end": 2187
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyncc::vk::VkNccCreateInfo info{};\ninfo.config = cyncc::makePresetConfig(cyncc::NccPreset::Balanced, space);\ninfo.maxPhotons = 65536;\ninfo.maxNegatives = 16384;\ninfo.maxQueries = width * height;\ninfo.maxRasterWidth = width;\ninfo.maxRasterHeight = height;\nauto cache = cyncc::vk::VkNccSession::create(ctx, info);\nif (!cache.ok()) return cache.status();\nauto& session = cache.value();\nif (auto st = session.resetCache(queue, pool); !st.ok()) return st;",
+      "assets": [],
+      "links": [
+        "#/en/queries/inline",
+        "#/en/queries/queue",
+        "#/en/raster/layout"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "build",
+      "title": "Compiler et lier CyNCC",
+      "description": "Installez CyNNL, choisissez le mode de calcul et liez votre application.",
+      "section": "Prise en main",
+      "parent": "overview",
+      "order": 1,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"source\">Préparer les sources<a class=\"heading-anchor\" href=\"#/fr/build/source\" aria-label=\"Lien vers Préparer les sources\">#</a></h2><p>Prévoyez une chaîne de compilation C++20 avec un compilateur C, Ninja et CMake 3.25 ou plus récent pour les préréglages au format 6. Sous Windows, ouvrez une invite de commandes développeur x64. Placez CyNNL 0.4.0 et CyNCC côte à côte.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNNL.git</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNCC.git</span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token builtin class-name\">cd</span> CyNCC</span></code></pre></div><p>Si vous organisez autrement vos dossiers, ajoutez <code>-DCYNNL_DIR=...</code> à la commande de configuration en indiquant le chemin absolu des sources de CyNNL.</p>\n<h2 id=\"cpu\">Commencer sur CPU<a class=\"heading-anchor\" href=\"#/fr/build/cpu\" aria-label=\"Lien vers Commencer sur CPU\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/cpu-release <span class=\"token parameter variable\">--parallel</span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest --test-dir build/cpu-release --output-on-failure</span></code></pre></div><p>CTest doit exécuter <code>cyncc-tests-cpu</code>. Ce parcours fonctionne sans GPU ni compilateur de shaders. Avec CMake 3.23 ou 3.24, remplacez la première commande par <code>cmake -S . -B build/cpu-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYNCC_ENABLE_VULKAN=OFF</code>.</p>\n<h2 id=\"gpu\">Vulkan et mesures de performances<a class=\"heading-anchor\" href=\"#/fr/build/gpu\" aria-label=\"Lien vers Vulkan et mesures de performances\">#</a></h2><p>Utilisez un pilote compatible Vulkan 1.3 et un compilateur <code>slangc</code> adapté. Pour choisir un compilateur local, passez <code>-DCYNNL_SLANGC_PATH=...</code> et <code>-DCYNNL_FETCH_SLANG=OFF</code> à la configuration. Sinon, CyNNL peut télécharger la version prévue du compilateur.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/vk-release <span class=\"token parameter variable\">--parallel</span></span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">ctest --test-dir build/vk-release --output-on-failure</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm</span></code></pre></div><p>Sous Windows, utilisez <code>cyncc-bench.exe</code>. Vérifiez <a href=\"#/fr/compare/files\">les huit fichiers obtenus</a>. Si l’exécutable manque, vérifiez que <code>CYNCC_BUILD_BENCHMARKS</code> est actif et que la compilation de CyNNL depuis ses sources fournit <code>cynnl::vk_headless</code>.</p>\n<h2 id=\"link\">Lier une cible du moteur<a class=\"heading-anchor\" href=\"#/fr/build/link\" aria-label=\"Lien vers Lier une cible du moteur\">#</a></h2><p>Pour une cible existante nommée <code>my_engine</code>, placez les deux projets dans <code>external/</code>. Configurez le moteur avec <code>-DCYNCC_ENABLE_VULKAN=OFF</code> pour utiliser uniquement le CPU.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-4-L1\" data-line=\"1\"><span class=\"token keyword\">add_subdirectory</span><span class=\"token punctuation\">(</span>external/CyNCC<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-4-L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>my_engine <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">cyncc::core</span><span class=\"token punctuation\">)</span></span></code></pre></div><p>Pour Vulkan, activez cette option et liez <code>cyncc::vk</code>, qui inclut <code>cyncc::core</code>. Pour utiliser un paquet CyNNL installé, passez <code>-DCYNCC_USE_INSTALLED_CYNNL=ON</code> et indiquez son préfixe d’installation dans <code>CMAKE_PREFIX_PATH</code>. Sans la cible de calcul sans fenêtre, CMake omet les tests GPU et l’outil de mesure.</p>\n",
+      "text": "Préparer les sources # Prévoyez une chaîne de compilation C++20 avec un compilateur C, Ninja et CMake 3.25 ou plus récent pour les préréglages au format 6. Sous Windows, ouvrez une invite de commandes développeur x64. Placez CyNNL 0.4.0 et CyNCC côte à côte. sh Copier git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNCC.git cd CyNCC Si vous organisez autrement vos dossiers, ajoutez -DCYNNL_DIR=... à la commande de configuration en indiquant le chemin absolu des sources de CyNNL. Commencer sur CPU # sh Copier cmake --preset cpu-release cmake --build build/cpu-release --parallel ctest --test-dir build/cpu-release --output-on-failure CTest doit exécuter cyncc-tests-cpu . Ce parcours fonctionne sans GPU ni compilateur de shaders. Avec CMake 3.23 ou 3.24, remplacez la première commande par cmake -S . -B build/cpu-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYNCC_ENABLE_VULKAN=OFF . Vulkan et mesures de performances # Utilisez un pilote compatible Vulkan 1.3 et un compilateur slangc adapté. Pour choisir un compilateur local, passez -DCYNNL_SLANGC_PATH=... et -DCYNNL_FETCH_SLANG=OFF à la configuration. Sinon, CyNNL peut télécharger la version prévue du compilateur. sh Copier cmake --preset vk-release cmake --build build/vk-release --parallel ctest --test-dir build/vk-release --output-on-failure ./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm Sous Windows, utilisez cyncc-bench.exe . Vérifiez les huit fichiers obtenus . Si l’exécutable manque, vérifiez que CYNCC_BUILD_BENCHMARKS est actif et que la compilation de CyNNL depuis ses sources fournit cynnl::vk_headless . Lier une cible du moteur # Pour une cible existante nommée my_engine , placez les deux projets dans external/ . Configurez le moteur avec -DCYNCC_ENABLE_VULKAN=OFF pour utiliser uniquement le CPU. cmake Copier add_subdirectory ( external/CyNCC ) target_link_libraries ( my_engine PRIVATE cyncc::core ) Pour Vulkan, activez cette option et liez cyncc::vk , qui inclut cyncc::core . Pour utiliser un paquet CyNNL installé, passez -DCYNCC_USE_INSTALLED_CYNNL=ON et indiquez son préfixe d’installation dans CMAKE_PREFIX_PATH . Sans la cible de calcul sans fenêtre, CMake omet les tests GPU et l’outil de mesure. git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNCC.git cd CyNCC cmake --preset cpu-release cmake --build build/cpu-release --parallel ctest --test-dir build/cpu-release --output-on-failure cmake --preset vk-release cmake --build build/vk-release --parallel ctest --test-dir build/vk-release --output-on-failure ./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm add_subdirectory(external/CyNCC) target_link_libraries(my_engine PRIVATE cyncc::core)",
+      "headings": [
+        {
+          "id": "source",
+          "text": "Préparer les sources",
+          "level": 2
+        },
+        {
+          "id": "cpu",
+          "text": "Commencer sur CPU",
+          "level": 2
+        },
+        {
+          "id": "gpu",
+          "text": "Vulkan et mesures de performances",
+          "level": 2
+        },
+        {
+          "id": "link",
+          "text": "Lier une cible du moteur",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-4-L1",
+        "code-4-L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "source",
+          "start": 23,
+          "end": 520
+        },
+        {
+          "anchor": "cpu",
+          "start": 541,
+          "end": 928
+        },
+        {
+          "anchor": "gpu",
+          "start": 965,
+          "end": 1645
+        },
+        {
+          "anchor": "link",
+          "start": 1673,
+          "end": 2253
+        }
+      ],
+      "languages": [
+        "bash",
+        "cmake"
+      ],
+      "code": "git clone https://github.com/MrMybal/CyNNL.git\ngit clone https://github.com/MrMybal/CyNCC.git\ncd CyNCC\ncmake --preset cpu-release\ncmake --build build/cpu-release --parallel\nctest --test-dir build/cpu-release --output-on-failure\ncmake --preset vk-release\ncmake --build build/vk-release --parallel\nctest --test-dir build/vk-release --output-on-failure\n./build/vk-release/bench/cyncc-bench --dump-only --dump-images out/ppm\nadd_subdirectory(external/CyNCC)\ntarget_link_libraries(my_engine PRIVATE cyncc::core)",
+      "assets": [],
+      "links": [
+        "#/fr/compare/files"
+      ],
+      "kind": "guide",
+      "revision": "b9f549e38ccf"
+    },
+    {
+      "id": "compare",
+      "title": "Comparer les rendus de démonstration",
+      "description": "Interprétez les images de référence et reproduisez la scène localement.",
+      "section": "Qualité d’image",
+      "parent": "tuning",
+      "order": 7,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"reference\">Lire la référence<a class=\"heading-anchor\" href=\"#/fr/compare/reference\" aria-label=\"Lien vers Lire la référence\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"reference\" data-config=\"{&quot;id&quot;:&quot;reference&quot;,&quot;src&quot;:&quot;assets/cyncc_combined_30f.png&quot;,&quot;compare&quot;:&quot;assets/gt_caustics_10M.png&quot;,&quot;alt&quot;:&quot;Détail des caustiques apprises et référence par tracé depuis la lumière&quot;,&quot;labels&quot;:[&quot;CyNCC · image 30&quot;,&quot;10 M de photons&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyncc_combined_30f.png\" alt=\"Détail des caustiques apprises et référence par tracé depuis la lumière\" loading=\"lazy\" decoding=\"async\"></figure><p>Déplacez le séparateur pour comparer la largeur des lignes qui se croisent sous l’eau et la courbe à l’intérieur de l’anneau. Les deux vues partagent la même scène et la même exposition. La référence utilise dix millions de photons. Le cache utilise <code>Ultra</code> et 65 536 photons par image pendant 30 images.</p>\n<h2 id=\"baseline\">Interpréter le rendu de départ<a class=\"heading-anchor\" href=\"#/fr/compare/baseline\" aria-label=\"Lien vers Interpréter le rendu de départ\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"baseline\" data-config=\"{&quot;id&quot;:&quot;baseline&quot;,&quot;src&quot;:&quot;assets/pt_4spp_no_caustics.png&quot;,&quot;compare&quot;:&quot;assets/raw_photons_64k.png&quot;,&quot;alt&quot;:&quot;Tracé de chemins à quatre échantillons par pixel et passe unique de photons&quot;,&quot;labels&quot;:[&quot;Tracé · 4 éch./pixel&quot;,&quot;65 536 photons&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/pt_4spp_no_caustics.png\" alt=\"Tracé de chemins à quatre échantillons par pixel et passe unique de photons\" loading=\"lazy\" decoding=\"async\"></figure><p>La vue par tracé de chemins omet les caustiques. Les photons révèlent les zones où se concentre la lumière. Ces deux passes traitent aussi différemment les matériaux des objets. Concentrez-vous sur le sol pour juger les caustiques. Pour comparer précisément le cache, utilisez la référence ci-dessus.</p>\n<h2 id=\"files\">Reproduire les images<a class=\"heading-anchor\" href=\"#/fr/compare/files\" aria-label=\"Lien vers Reproduire les images\">#</a></h2><p>Lancez la <a href=\"#/fr/build/gpu\">commande d’export Vulkan</a>. Ouvrez les fichiers PPM de 960 × 640 pixels du dossier <code>out/ppm</code> dans une visionneuse compatible.</p>\n<table>\n<thead>\n<tr>\n<th>Fichiers</th>\n<th>Élément à observer</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>pt_4spp_no_caustics.ppm</code>, <code>raw_photons_64k.ppm</code></td>\n<td>Éclairage de base et impacts individuels</td>\n</tr>\n<tr>\n<td><code>cyncc_combined_30f.ppm</code>, <code>gt_caustics_10M.ppm</code></td>\n<td>Lumière reconstruite et référence</td>\n</tr>\n<tr>\n<td><code>cyncc_glass_dispersion.ppm</code>, <code>cyncc_cardioid_ring.ppm</code></td>\n<td>Réfraction et réflexion séparées</td>\n</tr>\n<tr>\n<td><code>cyncc_water_wave_t1.ppm</code>, <code>cyncc_water_wave_t2.ppm</code></td>\n<td><a href=\"#/fr/tuning/motion\">Mouvement des vagues</a></td>\n</tr>\n</tbody></table>\n<p>Exécutez <code>cyncc-bench --iters 20</code> sans <code>--dump-only</code> pour chronométrer les étapes GPU. Comparez séparément le tracé, la résolution des cibles, l’entraînement et les requêtes. Modifier la grille de rastérisation agit surtout sur le coût des requêtes.</p>\n",
+      "text": "Lire la référence # Déplacez le séparateur pour comparer la largeur des lignes qui se croisent sous l’eau et la courbe à l’intérieur de l’anneau. Les deux vues partagent la même scène et la même exposition. La référence utilise dix millions de photons. Le cache utilise Ultra et 65 536 photons par image pendant 30 images. Interpréter le rendu de départ # La vue par tracé de chemins omet les caustiques. Les photons révèlent les zones où se concentre la lumière. Ces deux passes traitent aussi différemment les matériaux des objets. Concentrez-vous sur le sol pour juger les caustiques. Pour comparer précisément le cache, utilisez la référence ci-dessus. Reproduire les images # Lancez la commande d’export Vulkan . Ouvrez les fichiers PPM de 960 × 640 pixels du dossier out/ppm dans une visionneuse compatible. Fichiers Élément à observer pt_4spp_no_caustics.ppm , raw_photons_64k.ppm Éclairage de base et impacts individuels cyncc_combined_30f.ppm , gt_caustics_10M.ppm Lumière reconstruite et référence cyncc_glass_dispersion.ppm , cyncc_cardioid_ring.ppm Réfraction et réflexion séparées cyncc_water_wave_t1.ppm , cyncc_water_wave_t2.ppm Mouvement des vagues Exécutez cyncc-bench --iters 20 sans --dump-only pour chronométrer les étapes GPU. Comparez séparément le tracé, la résolution des cibles, l’entraînement et les requêtes. Modifier la grille de rastérisation agit surtout sur le coût des requêtes.",
+      "headings": [
+        {
+          "id": "reference",
+          "text": "Lire la référence",
+          "level": 2
+        },
+        {
+          "id": "baseline",
+          "text": "Interpréter le rendu de départ",
+          "level": 2
+        },
+        {
+          "id": "files",
+          "text": "Reproduire les images",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "reference",
+          "start": 20,
+          "end": 322
+        },
+        {
+          "anchor": "baseline",
+          "start": 356,
+          "end": 656
+        },
+        {
+          "anchor": "files",
+          "start": 681,
+          "end": 1410
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyncc_combined_30f.png",
+        "assets/gt_caustics_10M.png",
+        "assets/pt_4spp_no_caustics.png",
+        "assets/raw_photons_64k.png"
+      ],
+      "links": [
+        "#/fr/build/gpu",
+        "#/fr/tuning/motion"
+      ],
+      "kind": "guide",
+      "revision": "2c5f03e2d1f2"
+    },
+    {
+      "id": "cpu",
+      "title": "Entraîner un premier cache",
+      "description": "Calculez dix images de la scène en verre et lisez l’éclairement RVB.",
+      "section": "Prise en main",
+      "parent": "overview",
+      "order": 2,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"example\">Exemple CPU complet<a class=\"heading-anchor\" href=\"#/fr/cpu/example\" aria-label=\"Lien vers Exemple CPU complet\">#</a></h2><p>Liez ce programme à <a href=\"#/fr/build/link\"><code>cyncc::core</code></a>. La scène contient une source lumineuse, une sphère de verre et un sol diffus. Conservez la session d’une image à l’autre et remplacez les deux listes d’échantillons à chaque image.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyncc/core/caustic_scene.hpp></span></span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyncc/core/cpu_session.hpp></span></span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;iostream></span></span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;vector></span></span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"> </span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">    <span class=\"token keyword\">using</span> <span class=\"token keyword\">namespace</span> cyncc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\">    <span class=\"token keyword\">auto</span> params <span class=\"token operator\">=</span> <span class=\"token function\">makeSceneParams</span><span class=\"token punctuation\">(</span>CausticScenePreset<span class=\"token double-colon punctuation\">::</span>GlassSphere<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\">    CausticScene <span class=\"token function\">scene</span><span class=\"token punctuation\">(</span>params<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\">    <span class=\"token keyword\">auto</span> cfg <span class=\"token operator\">=</span> <span class=\"token function\">makePresetConfig</span><span class=\"token punctuation\">(</span>NccPreset<span class=\"token double-colon punctuation\">::</span>Balanced<span class=\"token punctuation\">,</span> <span class=\"token function\">makeSceneSpaceParams</span><span class=\"token punctuation\">(</span>params<span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\">    <span class=\"token keyword\">auto</span> cache <span class=\"token operator\">=</span> <span class=\"token class-name\">CpuNccSession</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>cfg<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L12\" data-line=\"12\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>cache<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L13\" data-line=\"13\"> </span><span class=\"code-line\" id=\"L14\" data-line=\"14\">    <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> session <span class=\"token operator\">=</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L15\" data-line=\"15\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>NccPhotonHit<span class=\"token operator\">></span> hits<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L16\" data-line=\"16\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>NccNegativeSample<span class=\"token operator\">></span> candidates<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L17\" data-line=\"17\">    <span class=\"token keyword\">for</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">unsigned</span> frame <span class=\"token operator\">=</span> <span class=\"token number\">0</span><span class=\"token punctuation\">;</span> frame <span class=\"token operator\">&lt;</span> <span class=\"token number\">10</span><span class=\"token punctuation\">;</span> <span class=\"token operator\">++</span>frame<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L18\" data-line=\"18\">        hits<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L19\" data-line=\"19\">        candidates<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L20\" data-line=\"20\">        scene<span class=\"token punctuation\">.</span><span class=\"token function\">traceCausticPhotons</span><span class=\"token punctuation\">(</span><span class=\"token number\">24576</span><span class=\"token punctuation\">,</span> <span class=\"token number\">100</span> <span class=\"token operator\">+</span> frame<span class=\"token punctuation\">,</span> hits<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L21\" data-line=\"21\">        scene<span class=\"token punctuation\">.</span><span class=\"token function\">generateFloorNegativeCandidates</span><span class=\"token punctuation\">(</span><span class=\"token number\">4096</span><span class=\"token punctuation\">,</span> <span class=\"token number\">200</span> <span class=\"token operator\">+</span> frame<span class=\"token punctuation\">,</span> candidates<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L22\" data-line=\"22\">        <span class=\"token keyword\">auto</span> result <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">trainFrame</span><span class=\"token punctuation\">(</span>hits<span class=\"token punctuation\">,</span> candidates<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L23\" data-line=\"23\">        <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>result<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">||</span> hits<span class=\"token punctuation\">.</span><span class=\"token function\">empty</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">2</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L24\" data-line=\"24\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"L25\" data-line=\"25\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> p <span class=\"token operator\">=</span> hits<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L26\" data-line=\"26\">    <span class=\"token keyword\">auto</span> e <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">queryIrradiance</span><span class=\"token punctuation\">(</span>p<span class=\"token punctuation\">.</span>worldPos<span class=\"token punctuation\">,</span> p<span class=\"token punctuation\">.</span>surfaceNormal<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L27\" data-line=\"27\">    std<span class=\"token double-colon punctuation\">::</span>cout <span class=\"token operator\">&lt;&lt;</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">totalTrainSteps</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" | \"</span></span><span class=\"code-line\" id=\"L28\" data-line=\"28\">              <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>x <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" \"</span> <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>y <span class=\"token operator\">&lt;&lt;</span> <span class=\"token string\">\" \"</span> <span class=\"token operator\">&lt;&lt;</span> e<span class=\"token punctuation\">.</span>z <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L29\" data-line=\"29\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>Le premier nombre indique le nombre de pas d’entraînement. Avec <code>Balanced</code>, dix images contenant des impacts donnent 20 pas. Les trois valeurs suivantes indiquent l’éclairement RVB au premier impact de la dernière image. Ce point peut se trouver en bordure du motif.</p>\n<h2 id=\"optics\">Suivre un rayon dans le verre ou sur le métal<a class=\"heading-anchor\" href=\"#/fr/cpu/optics\" aria-label=\"Lien vers Suivre un rayon dans le verre ou sur le métal\">#</a></h2><p>Incluez <code>&lt;cyncc/core/optics.hpp&gt;</code> pour tracer vos propres photons. Pour le verre, commencez par <code>cauchyIorRgb(CauchyParams::crownGlass())</code>. Cette fonction évalue <code>n(λ) = A + B / λ²</code> à 0,650, 0,550 et 0,450 micromètre pour le rouge, le vert et le bleu. Passez <code>b</code> à zéro pour isoler l’effet de la dispersion.</p>\n<p>Pour chaque canal échantillonné, appelez <code>scatterDielectric</code> avec la direction incidente, la normale extérieure, l’indice de réfraction et un tirage aléatoire uniforme. Suivez <code>outDir</code> dans les deux cas. En cas de réflexion totale interne, le rayon est réfléchi. Pour un métal, utilisez <code>reflectRay</code> et pondérez le flux avec <code>fresnelConductorSchlick</code>. Enregistrez l’impact lorsque le trajet atteint le sol diffus.</p>\n<h2 id=\"samples\">Fournir vos propres échantillons<a class=\"heading-anchor\" href=\"#/fr/cpu/samples\" aria-label=\"Lien vers Fournir vos propres échantillons\">#</a></h2><ul>\n<li>Chaque <code>NccPhotonHit</code> contient <code>worldPos</code>, <code>surfaceNormal</code> et <code>fluxRGB</code>. Utilisez les mêmes unités que pour les limites du cache. Conservez <code>kPhotonFlagValid</code> sur les impacts valides.</li>\n<li>Vous pouvez répartir des candidats <code>NccNegativeSample</code> sur le sol visible, y compris hors de la tache. Les cellules vides indiquent au réseau où l’éclairement doit décroître.</li>\n<li>Vérifiez <code>result.ok()</code> avant de lire <code>result.value().stepsExecuted</code> ou <code>lastLoss</code>. La session suspend les mises à jour lorsque <code>setWeightsFrozen(true)</code> est actif. Utilisez <code>resetCache()</code> quand vous remplacez la scène.</li>\n</ul>\n<h2 id=\"output\">Éclairement ou luminance énergétique<a class=\"heading-anchor\" href=\"#/fr/cpu/output\" aria-label=\"Lien vers Éclairement ou luminance énergétique\">#</a></h2><p><code>queryIrradiance</code> renvoie zéro hors de la boîte définie. À l’intérieur, appliquez la réponse du matériau à l’éclairement obtenu. Pour un lot, fournissez à <code>queryBatch</code> un vecteur de sortie par <code>NccQuery</code>, dans l’ordre des entrées. Par défaut, la fonction multiplie l’éclairement par l’albédo diffus, divise par π puis applique <code>throughput</code>. Avec <code>kQueryFlagSkipAlbedo</code>, elle applique toujours <code>throughput</code>. Évitez de multiplier deux fois par la réponse diffuse.</p>\n",
+      "text": "Exemple CPU complet # Liez ce programme à cyncc::core . La scène contient une source lumineuse, une sphère de verre et un sol diffus. Conservez la session d’une image à l’autre et remplacez les deux listes d’échantillons à chaque image. cpp Copier # include <cyncc/core/caustic_scene.hpp> # include <cyncc/core/cpu_session.hpp> # include <iostream> # include <vector> int main ( ) { using namespace cyncc ; auto params = makeSceneParams ( CausticScenePreset :: GlassSphere ) ; CausticScene scene ( params ) ; auto cfg = makePresetConfig ( NccPreset :: Balanced , makeSceneSpaceParams ( params ) ) ; auto cache = CpuNccSession :: create ( cfg ) ; if ( ! cache . ok ( ) ) return 1 ; auto & session = cache . value ( ) ; std :: vector < NccPhotonHit > hits ; std :: vector < NccNegativeSample > candidates ; for ( unsigned frame = 0 ; frame < 10 ; ++ frame ) { hits . clear ( ) ; candidates . clear ( ) ; scene . traceCausticPhotons ( 24576 , 100 + frame , hits ) ; scene . generateFloorNegativeCandidates ( 4096 , 200 + frame , candidates ) ; auto result = session . trainFrame ( hits , candidates ) ; if ( ! result . ok ( ) || hits . empty ( ) ) return 2 ; } const auto & p = hits . front ( ) ; auto e = session . queryIrradiance ( p . worldPos , p . surfaceNormal ) ; std :: cout << session . totalTrainSteps ( ) << \" | \" << e . x << \" \" << e . y << \" \" << e . z << '\\n' ; } Le premier nombre indique le nombre de pas d’entraînement. Avec Balanced , dix images contenant des impacts donnent 20 pas. Les trois valeurs suivantes indiquent l’éclairement RVB au premier impact de la dernière image. Ce point peut se trouver en bordure du motif. Suivre un rayon dans le verre ou sur le métal # Incluez <cyncc/core/optics.hpp> pour tracer vos propres photons. Pour le verre, commencez par cauchyIorRgb(CauchyParams::crownGlass()) . Cette fonction évalue n(λ) = A + B / λ² à 0,650, 0,550 et 0,450 micromètre pour le rouge, le vert et le bleu. Passez b à zéro pour isoler l’effet de la dispersion. Pour chaque canal échantillonné, appelez scatterDielectric avec la direction incidente, la normale extérieure, l’indice de réfraction et un tirage aléatoire uniforme. Suivez outDir dans les deux cas. En cas de réflexion totale interne, le rayon est réfléchi. Pour un métal, utilisez reflectRay et pondérez le flux avec fresnelConductorSchlick . Enregistrez l’impact lorsque le trajet atteint le sol diffus. Fournir vos propres échantillons # Chaque NccPhotonHit contient worldPos , surfaceNormal et fluxRGB . Utilisez les mêmes unités que pour les limites du cache. Conservez kPhotonFlagValid sur les impacts valides. Vous pouvez répartir des candidats NccNegativeSample sur le sol visible, y compris hors de la tache. Les cellules vides indiquent au réseau où l’éclairement doit décroître. Vérifiez result.ok() avant de lire result.value().stepsExecuted ou lastLoss . La session suspend les mises à jour lorsque setWeightsFrozen(true) est actif. Utilisez resetCache() quand vous remplacez la scène. Éclairement ou luminance énergétique # queryIrradiance renvoie zéro hors de la boîte définie. À l’intérieur, appliquez la réponse du matériau à l’éclairement obtenu. Pour un lot, fournissez à queryBatch un vecteur de sortie par NccQuery , dans l’ordre des entrées. Par défaut, la fonction multiplie l’éclairement par l’albédo diffus, divise par π puis applique throughput . Avec kQueryFlagSkipAlbedo , elle applique toujours throughput . Évitez de multiplier deux fois par la réponse diffuse. #include <cyncc/core/caustic_scene.hpp> #include <cyncc/core/cpu_session.hpp> #include <iostream> #include <vector> int main() { using namespace cyncc; auto params = makeSceneParams(CausticScenePreset::GlassSphere); CausticScene scene(params); auto cfg = makePresetConfig(NccPreset::Balanced, makeSceneSpaceParams(params)); auto cache = CpuNccSession::create(cfg); if (!cache.ok()) return 1; auto& session = cache.value(); std::vector<NccPhotonHit> hits; std::vector<NccNegativeSample> candidates; for (unsigned frame = 0; frame < 10; ++frame) { hits.clear(); candidates.clear(); scene.traceCausticPhotons(24576, 100 + frame, hits); scene.generateFloorNegativeCandidates(4096, 200 + frame, candidates); auto result = session.trainFrame(hits, candidates); if (!result.ok() || hits.empty()) return 2; } const auto& p = hits.front(); auto e = session.queryIrradiance(p.worldPos, p.surfaceNormal); std::cout << session.totalTrainSteps() << \" | \" << e.x << \" \" << e.y << \" \" << e.z << '\\n'; }",
+      "headings": [
+        {
+          "id": "example",
+          "text": "Exemple CPU complet",
+          "level": 2
+        },
+        {
+          "id": "optics",
+          "text": "Suivre un rayon dans le verre ou sur le métal",
+          "level": 2
+        },
+        {
+          "id": "samples",
+          "text": "Fournir vos propres échantillons",
+          "level": 2
+        },
+        {
+          "id": "output",
+          "text": "Éclairement ou luminance énergétique",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21",
+        "L22",
+        "L23",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29"
+      ],
+      "searchSections": [
+        {
+          "anchor": "example",
+          "start": 22,
+          "end": 1640
+        },
+        {
+          "anchor": "optics",
+          "start": 1689,
+          "end": 2396
+        },
+        {
+          "anchor": "samples",
+          "start": 2432,
+          "end": 2989
+        },
+        {
+          "anchor": "output",
+          "start": 3029,
+          "end": 3482
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "#include <cyncc/core/caustic_scene.hpp>\n#include <cyncc/core/cpu_session.hpp>\n#include <iostream>\n#include <vector>\n\nint main() {\n    using namespace cyncc;\n    auto params = makeSceneParams(CausticScenePreset::GlassSphere);\n    CausticScene scene(params);\n    auto cfg = makePresetConfig(NccPreset::Balanced, makeSceneSpaceParams(params));\n    auto cache = CpuNccSession::create(cfg);\n    if (!cache.ok()) return 1;\n\n    auto& session = cache.value();\n    std::vector<NccPhotonHit> hits;\n    std::vector<NccNegativeSample> candidates;\n    for (unsigned frame = 0; frame < 10; ++frame) {\n        hits.clear();\n        candidates.clear();\n        scene.traceCausticPhotons(24576, 100 + frame, hits);\n        scene.generateFloorNegativeCandidates(4096, 200 + frame, candidates);\n        auto result = session.trainFrame(hits, candidates);\n        if (!result.ok() || hits.empty()) return 2;\n    }\n    const auto& p = hits.front();\n    auto e = session.queryIrradiance(p.worldPos, p.surfaceNormal);\n    std::cout << session.totalTrainSteps() << \" | \"\n              << e.x << \" \" << e.y << \" \" << e.z << '\\n';\n}",
+      "assets": [],
+      "links": [
+        "#/fr/build/link"
+      ],
+      "kind": "guide",
+      "revision": "6c5d34f8d898"
+    },
+    {
+      "id": "overview",
+      "title": "Comment CyNCC restitue les caustiques",
+      "description": "Suivez la lumière depuis une surface spéculaire jusqu’au point diffus à éclairer.",
+      "section": "Prise en main",
+      "order": 0,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<p>Observez l’arc à l’intérieur de l’anneau doré et les lignes fines sous l’eau. La lumière atteint ces zones du sol après une réflexion ou une réfraction. Ces concentrations de lumière sont des <strong>caustiques</strong>.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"floor\" data-config=\"{&quot;id&quot;:&quot;floor&quot;,&quot;src&quot;:&quot;assets/raw_photons_64k.png&quot;,&quot;compare&quot;:&quot;assets/cyncc_combined_30f.png&quot;,&quot;alt&quot;:&quot;Impacts de photons et motif reconstruit sur un sol en damier&quot;,&quot;labels&quot;:[&quot;Photons bruts&quot;,&quot;CyNCC · image 30&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/raw_photons_64k.png\" alt=\"Impacts de photons et motif reconstruit sur un sol en damier\" loading=\"lazy\" decoding=\"async\"></figure><p>Déplacez le séparateur sur l’anneau. D’un côté, chaque point coloré correspond à la contribution d’un photon sur une seule image. De l’autre, le cache a appris la forme de l’arc sur 30 images.</p>\n<h2 id=\"inputs\">Données fournies par le moteur<a class=\"heading-anchor\" href=\"#/fr/overview/inputs\" aria-label=\"Lien vers Données fournies par le moteur\">#</a></h2><p>Émettez des photons depuis une source et suivez-les jusqu’à une surface diffuse après une ou plusieurs interactions spéculaires. Enregistrez la position de l’impact, la normale et le flux RVB. CyNCC regroupe les impacts dans l’espace, estime l’éclairement et entraîne un petit réseau CyNNL. Pour éclairer un point, interrogez le réseau avec sa position dans le monde et sa normale. Le matériau peut alors appliquer sa réponse diffuse.</p>\n<aside class=\"content-callout tip\" role=\"note\"><strong>Comptez chaque trajet une seule fois</strong><p>Si le moteur estime déjà les mêmes trajets lumière → spéculaire → diffus, retirez cette contribution avant d’ajouter celle du cache. Conservez l’éclairage direct et les autres trajets indirects.</p>\n</aside><h2 id=\"paths\">Choisir un parcours<a class=\"heading-anchor\" href=\"#/fr/overview/paths\" aria-label=\"Lien vers Choisir un parcours\">#</a></h2><ul>\n<li><a href=\"#/fr/build/cpu\">Compilez la bibliothèque</a> et <a href=\"#/fr/cpu/example\">essayez une sphère de verre sur CPU</a> sans carte graphique.</li>\n<li><a href=\"#/fr/vulkan/frame\">Enregistrez une image Vulkan</a> et traitez <a href=\"#/fr/queries/queue\">une file de requêtes ou un impact isolé</a>.</li>\n<li><a href=\"#/fr/raster/layout\">Exploitez le G-buffer</a> dans un moteur de rendu différé.</li>\n<li><a href=\"#/fr/compare/reference\">Comparez les images</a> et <a href=\"#/fr/tuning/presets\">réglez le cache</a>.</li>\n</ul>\n",
+      "text": "Observez l’arc à l’intérieur de l’anneau doré et les lignes fines sous l’eau. La lumière atteint ces zones du sol après une réflexion ou une réfraction. Ces concentrations de lumière sont des caustiques . Déplacez le séparateur sur l’anneau. D’un côté, chaque point coloré correspond à la contribution d’un photon sur une seule image. De l’autre, le cache a appris la forme de l’arc sur 30 images. Données fournies par le moteur # Émettez des photons depuis une source et suivez-les jusqu’à une surface diffuse après une ou plusieurs interactions spéculaires. Enregistrez la position de l’impact, la normale et le flux RVB. CyNCC regroupe les impacts dans l’espace, estime l’éclairement et entraîne un petit réseau CyNNL. Pour éclairer un point, interrogez le réseau avec sa position dans le monde et sa normale. Le matériau peut alors appliquer sa réponse diffuse. Comptez chaque trajet une seule fois Si le moteur estime déjà les mêmes trajets lumière → spéculaire → diffus, retirez cette contribution avant d’ajouter celle du cache. Conservez l’éclairage direct et les autres trajets indirects. Choisir un parcours # Compilez la bibliothèque et essayez une sphère de verre sur CPU sans carte graphique. Enregistrez une image Vulkan et traitez une file de requêtes ou un impact isolé . Exploitez le G-buffer dans un moteur de rendu différé. Comparez les images et réglez le cache .",
+      "headings": [
+        {
+          "id": "inputs",
+          "text": "Données fournies par le moteur",
+          "level": 2
+        },
+        {
+          "id": "paths",
+          "text": "Choisir un parcours",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "inputs",
+          "start": 431,
+          "end": 1097
+        },
+        {
+          "anchor": "paths",
+          "start": 1120,
+          "end": 1383
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/raw_photons_64k.png",
+        "assets/cyncc_combined_30f.png"
+      ],
+      "links": [
+        "#/fr/build/cpu",
+        "#/fr/cpu/example",
+        "#/fr/vulkan/frame",
+        "#/fr/queries/queue",
+        "#/fr/raster/layout",
+        "#/fr/compare/reference",
+        "#/fr/tuning/presets"
+      ],
+      "kind": "guide",
+      "revision": "303ae83b967e"
+    },
+    {
+      "id": "queries",
+      "title": "Traiter une file ou un impact isolé",
+      "description": "Choisissez l’accumulation par lot ou appelez le module Slang depuis votre shader.",
+      "section": "Rendu",
+      "parent": "vulkan",
+      "order": 4,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"queue\">File de requêtes<a class=\"heading-anchor\" href=\"#/fr/queries/queue\" aria-label=\"Lien vers File de requêtes\">#</a></h2><p>Après <a href=\"#/fr/vulkan/frame\">le début de l’image</a>, écrivez un <code>NccQuery</code> par impact diffus dans <code>queryBuffer()</code> et indiquez le nombre de requêtes dans <code>queryCountBuffer()</code>. Définissez <code>pixelIndex = y * width + x</code> et renseignez la position dans le monde, la normale, l’albédo diffus et le poids du trajet. Initialisez <code>hdr</code> comme tampon de stockage avec un <code>float4</code> par pixel.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordQueryIndirect</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> hdr<span class=\"token punctuation\">,</span> width <span class=\"token operator\">*</span> height<span class=\"token punctuation\">,</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> status<span class=\"token punctuation\">;</span></span></code></pre></div><p>Le troisième argument donne la capacité de la sortie en pixels. Le quatrième sélectionne la moyenne mobile exponentielle (EMA) des poids. La passe écarte les impacts hors du volume et ajoute les contributions valides aux canaux RVB en préservant l’alpha.</p>\n<aside class=\"content-callout warning\" role=\"note\"><strong>Une seule écriture par pixel</strong><p>Le shader de composition lit et écrit chaque pixel sans addition atomique. Même si <code>useAtomicAccum</code> est activé, regroupez les indices identiques en amont ou séparez-les en passes synchronisées.</p>\n</aside><h2 id=\"inline\">Appel direct en Slang<a class=\"heading-anchor\" href=\"#/fr/queries/inline\" aria-label=\"Lien vers Appel direct en Slang\">#</a></h2><p>Ajoutez les dossiers <code>shaders/public</code> des deux projets au chemin de recherche des modules Slang. Si les adresses GPU sont activées, passez <code>session.deviceDataAddress()</code> au shader après le remplissage des données par <code>recordBeginFrame</code>. Vérifiez que l’adresse est non nulle.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>hlsl</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-hlsl\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">import cyncc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">float3</span> <span class=\"token function\">sampleCaustic</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">float3</span> p<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float3</span> n<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float3</span> albedo<span class=\"token punctuation\">,</span> <span class=\"token class-name\">uint64_t</span> address<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">    NccDeviceData data <span class=\"token operator\">=</span> <span class=\"token function\">cynccLoadDeviceData</span><span class=\"token punctuation\">(</span>address<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">    <span class=\"token keyword\">return</span> <span class=\"token function\">cynccEvalInlineDevice</span><span class=\"token punctuation\">(</span>p<span class=\"token punctuation\">,</span> n<span class=\"token punctuation\">,</span> albedo<span class=\"token punctuation\">,</span> data<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>Le résultat inclut déjà l’albédo et, par défaut, la division par π. Appliquez seulement le poids restant du trajet. Si votre moteur lie les tampons directement, utilisez <code>inlineWeights()</code> et <code>cynccEvalInline</code>. Pour évaluer séparément un tableau d’impacts, <code>recordInlineEval</code> écrit un <code>float4</code> par échantillon. Vérifiez <code>supportsInlineCoopVec()</code> avant de choisir <code>cyncc_coopvec</code>.</p>\n",
+      "text": "File de requêtes # Après le début de l’image , écrivez un NccQuery par impact diffus dans queryBuffer() et indiquez le nombre de requêtes dans queryCountBuffer() . Définissez pixelIndex = y * width + x et renseignez la position dans le monde, la normale, l’albédo diffus et le poids du trajet. Initialisez hdr comme tampon de stockage avec un float4 par pixel. cpp Copier auto status = session . recordQueryIndirect ( cmd , hdr , width * height , true ) ; if ( ! status . ok ( ) ) return status ; Le troisième argument donne la capacité de la sortie en pixels. Le quatrième sélectionne la moyenne mobile exponentielle (EMA) des poids. La passe écarte les impacts hors du volume et ajoute les contributions valides aux canaux RVB en préservant l’alpha. Une seule écriture par pixel Le shader de composition lit et écrit chaque pixel sans addition atomique. Même si useAtomicAccum est activé, regroupez les indices identiques en amont ou séparez-les en passes synchronisées. Appel direct en Slang # Ajoutez les dossiers shaders/public des deux projets au chemin de recherche des modules Slang. Si les adresses GPU sont activées, passez session.deviceDataAddress() au shader après le remplissage des données par recordBeginFrame . Vérifiez que l’adresse est non nulle. hlsl Copier import cyncc ; float3 sampleCaustic ( float3 p , float3 n , float3 albedo , uint64_t address ) { NccDeviceData data = cynccLoadDeviceData ( address ) ; return cynccEvalInlineDevice ( p , n , albedo , data ) ; } Le résultat inclut déjà l’albédo et, par défaut, la division par π. Appliquez seulement le poids restant du trajet. Si votre moteur lie les tampons directement, utilisez inlineWeights() et cynccEvalInline . Pour évaluer séparément un tableau d’impacts, recordInlineEval écrit un float4 par échantillon. Vérifiez supportsInlineCoopVec() avant de choisir cyncc_coopvec . auto status = session.recordQueryIndirect(cmd, hdr, width * height, true); if (!status.ok()) return status; import cyncc; float3 sampleCaustic(float3 p, float3 n, float3 albedo, uint64_t address) { NccDeviceData data = cynccLoadDeviceData(address); return cynccEvalInlineDevice(p, n, albedo, data); }",
+      "headings": [
+        {
+          "id": "queue",
+          "text": "File de requêtes",
+          "level": 2
+        },
+        {
+          "id": "inline",
+          "text": "Appel direct en Slang",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "queue",
+          "start": 19,
+          "end": 972
+        },
+        {
+          "anchor": "inline",
+          "start": 997,
+          "end": 1857
+        }
+      ],
+      "languages": [
+        "cpp",
+        "hlsl"
+      ],
+      "code": "auto status = session.recordQueryIndirect(cmd, hdr, width * height, true);\nif (!status.ok()) return status;\nimport cyncc;\n\nfloat3 sampleCaustic(float3 p, float3 n, float3 albedo, uint64_t address)\n{\n    NccDeviceData data = cynccLoadDeviceData(address);\n    return cynccEvalInlineDevice(p, n, albedo, data);\n}",
+      "assets": [],
+      "links": [
+        "#/fr/vulkan/frame"
+      ],
+      "kind": "guide",
+      "revision": "b6d69d11e5d6"
+    },
+    {
+      "id": "raster",
+      "title": "Composer à partir du G-buffer",
+      "description": "Préparez trois plages de données et choisissez l’espacement des échantillons.",
+      "section": "Rendu",
+      "parent": "vulkan",
+      "order": 5,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"layout\">Disposition des entrées<a class=\"heading-anchor\" href=\"#/fr/raster/layout\" aria-label=\"Lien vers Disposition des entrées\">#</a></h2><p>Chaque plage de <code>RasterCausticsInputs</code> contient <code>largeur × hauteur</code> valeurs <code>float4</code> consécutives, ligne par ligne. Les trois tableaux décrivent les mêmes pixels. Utilisez le même repère que pour les photons.</p>\n<table>\n<thead>\n<tr>\n<th>Tampon</th>\n<th>xyz</th>\n<th>w</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>gbufferPosRough</code></td>\n<td>Position dans le monde</td>\n<td>Rugosité</td>\n</tr>\n<tr>\n<td><code>gbufferNormalValid</code></td>\n<td>Normale dans le monde</td>\n<td>1 pour un récepteur diffus, 0 pour l’ignorer</td>\n</tr>\n<tr>\n<td><code>gbufferAlbedoDepth</code></td>\n<td>Albédo diffus RVB</td>\n<td>Profondeur linéaire positive</td>\n</tr>\n</tbody></table>\n<p>Prévoyez une sortie <code>float4</code> en pleine résolution. Pour ajouter les caustiques à l’éclairage direct, initialisez ce tampon avec l’éclairage direct. Pour obtenir une couche de caustiques séparée, laissez <code>additiveComposite</code> à sa valeur par défaut <code>false</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>RasterCausticsInputs inputs<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">inputs<span class=\"token punctuation\">.</span>width <span class=\"token operator\">=</span> width<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">inputs<span class=\"token punctuation\">.</span>height <span class=\"token operator\">=</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">inputs<span class=\"token punctuation\">.</span>gbufferPosRough <span class=\"token operator\">=</span> positions<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">inputs<span class=\"token punctuation\">.</span>gbufferNormalValid <span class=\"token operator\">=</span> normals<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">inputs<span class=\"token punctuation\">.</span>gbufferAlbedoDepth <span class=\"token operator\">=</span> materials<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">inputs<span class=\"token punctuation\">.</span>resolution <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>RasterCausticsResolution<span class=\"token double-colon punctuation\">::</span>Half<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\">inputs<span class=\"token punctuation\">.</span>additiveComposite <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"><span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordRasterCaustics</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> inputs<span class=\"token punctuation\">,</span> hdr<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> status<span class=\"token punctuation\">;</span></span></code></pre></div><h2 id=\"stride\">Coût d’échantillonnage<a class=\"heading-anchor\" href=\"#/fr/raster/stride\" aria-label=\"Lien vers Coût d’échantillonnage\">#</a></h2><table>\n<thead>\n<tr>\n<th>Résolution</th>\n<th>Pas en x et en y</th>\n<th>Grille à 1920 × 1080</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Full</code></td>\n<td>1 pixel</td>\n<td>1920 × 1080</td>\n</tr>\n<tr>\n<td><code>Half</code></td>\n<td>2 pixels</td>\n<td>960 × 540</td>\n</tr>\n<tr>\n<td><code>Quarter</code></td>\n<td>4 pixels</td>\n<td>480 × 270</td>\n</tr>\n</tbody></table>\n<p>Le shader échantillonne près du centre de chaque bloc. Il écarte les récepteurs invalides et les positions hors de la boîte. Pour les grilles réduites, une passe bilatérale reconstruit la pleine résolution. Si un contour fin disparaît, comparez avec <code>Full</code>. Si la lumière déborde sur un autre plan, vérifiez la profondeur linéaire avant de réduire <code>bilateralDepthSigma</code>. Augmentez <code>bilateralNormalPower</code> pour favoriser les normales proches.</p>\n",
+      "text": "Disposition des entrées # Chaque plage de RasterCausticsInputs contient largeur × hauteur valeurs float4 consécutives, ligne par ligne. Les trois tableaux décrivent les mêmes pixels. Utilisez le même repère que pour les photons. Tampon xyz w gbufferPosRough Position dans le monde Rugosité gbufferNormalValid Normale dans le monde 1 pour un récepteur diffus, 0 pour l’ignorer gbufferAlbedoDepth Albédo diffus RVB Profondeur linéaire positive Prévoyez une sortie float4 en pleine résolution. Pour ajouter les caustiques à l’éclairage direct, initialisez ce tampon avec l’éclairage direct. Pour obtenir une couche de caustiques séparée, laissez additiveComposite à sa valeur par défaut false . cpp Copier cyncc :: vk :: RasterCausticsInputs inputs { } ; inputs . width = width ; inputs . height = height ; inputs . gbufferPosRough = positions ; inputs . gbufferNormalValid = normals ; inputs . gbufferAlbedoDepth = materials ; inputs . resolution = cyncc :: vk :: RasterCausticsResolution :: Half ; inputs . additiveComposite = true ; auto status = session . recordRasterCaustics ( cmd , inputs , hdr ) ; if ( ! status . ok ( ) ) return status ; Coût d’échantillonnage # Résolution Pas en x et en y Grille à 1920 × 1080 Full 1 pixel 1920 × 1080 Half 2 pixels 960 × 540 Quarter 4 pixels 480 × 270 Le shader échantillonne près du centre de chaque bloc. Il écarte les récepteurs invalides et les positions hors de la boîte. Pour les grilles réduites, une passe bilatérale reconstruit la pleine résolution. Si un contour fin disparaît, comparez avec Full . Si la lumière déborde sur un autre plan, vérifiez la profondeur linéaire avant de réduire bilateralDepthSigma . Augmentez bilateralNormalPower pour favoriser les normales proches. cyncc::vk::RasterCausticsInputs inputs{}; inputs.width = width; inputs.height = height; inputs.gbufferPosRough = positions; inputs.gbufferNormalValid = normals; inputs.gbufferAlbedoDepth = materials; inputs.resolution = cyncc::vk::RasterCausticsResolution::Half; inputs.additiveComposite = true; auto status = session.recordRasterCaustics(cmd, inputs, hdr); if (!status.ok()) return status;",
+      "headings": [
+        {
+          "id": "layout",
+          "text": "Disposition des entrées",
+          "level": 2
+        },
+        {
+          "id": "stride",
+          "text": "Coût d’échantillonnage",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10"
+      ],
+      "searchSections": [
+        {
+          "anchor": "layout",
+          "start": 26,
+          "end": 1143
+        },
+        {
+          "anchor": "stride",
+          "start": 1169,
+          "end": 1730
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyncc::vk::RasterCausticsInputs inputs{};\ninputs.width = width;\ninputs.height = height;\ninputs.gbufferPosRough = positions;\ninputs.gbufferNormalValid = normals;\ninputs.gbufferAlbedoDepth = materials;\ninputs.resolution = cyncc::vk::RasterCausticsResolution::Half;\ninputs.additiveComposite = true;\nauto status = session.recordRasterCaustics(cmd, inputs, hdr);\nif (!status.ok()) return status;",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "114e7aeee459"
+    },
+    {
+      "id": "tuning",
+      "title": "Régler les détails et le mouvement",
+      "description": "Ajustez séparément la densité, la capacité du réseau et la réponse temporelle.",
+      "section": "Qualité d’image",
+      "order": 6,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"presets\">Choisir un préréglage<a class=\"heading-anchor\" href=\"#/fr/tuning/presets\" aria-label=\"Lien vers Choisir un préréglage\">#</a></h2><p>Appelez <code>makePresetConfig</code> avec la plus petite boîte qui englobe les récepteurs pendant tout le mouvement. Une boîte qui coupe le sol crée une démarcation nette. Commencez par <code>Balanced</code>. Gardez la caméra et le budget de photons identiques pour comparer les tailles de réseau.</p>\n<table>\n<thead>\n<tr>\n<th>Préréglage</th>\n<th>Niveaux × attributs</th>\n<th>Taille de hachage</th>\n<th>Normale</th>\n<th>Couches × largeur</th>\n<th>Pas/image</th>\n<th>Maille</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Lite</code></td>\n<td>8 × 2</td>\n<td>2¹³</td>\n<td>XYZ</td>\n<td>2 × 16</td>\n<td>1</td>\n<td>0,030</td>\n</tr>\n<tr>\n<td><code>Balanced</code></td>\n<td>10 × 2</td>\n<td>2¹⁴</td>\n<td>SH</td>\n<td>2 × 32</td>\n<td>2</td>\n<td>0,025</td>\n</tr>\n<tr>\n<td><code>Ultra</code></td>\n<td>12 × 2</td>\n<td>2¹⁵</td>\n<td>SH</td>\n<td>3 × 64</td>\n<td>2</td>\n<td>0,022</td>\n</tr>\n</tbody></table>\n<p>SH désigne les harmoniques sphériques. La taille de maille s’exprime en unités de la scène. La grille de densité des photons et l’encodage appris des positions ont des réglages distincts.</p>\n<h2 id=\"detail\">Retrouver un trait lumineux fin<a class=\"heading-anchor\" href=\"#/fr/tuning/detail\" aria-label=\"Lien vers Retrouver un trait lumineux fin\">#</a></h2><p>Examinez d’abord les <a href=\"#/fr/overview/inputs\">impacts bruts</a>. S’ils sont trop espacés, augmentez le budget de photons avant de réduire <code>density.fineCellSize</code>. En dessous de <code>minFinePhotons</code>, l’estimateur utilise aussi une grille dont la maille est deux fois plus large. Si les pics lumineux plafonnent, comparez le seuil d’entraînement <code>density.maxIrradianceClamp</code> et la limite de sortie <code>space.maxCausticIrradiance</code>.</p>\n<h2 id=\"motion\">Diagnostiquer les traînées<a class=\"heading-anchor\" href=\"#/fr/tuning/motion\" aria-label=\"Lien vers Diagnostiquer les traînées\">#</a></h2><figure data-cydoc-module=\"image\" data-cydoc-id=\"waves\" data-config=\"{&quot;id&quot;:&quot;waves&quot;,&quot;src&quot;:&quot;assets/cyncc_water_wave_t1.png&quot;,&quot;compare&quot;:&quot;assets/cyncc_water_wave_t2.png&quot;,&quot;alt&quot;:&quot;Deux positions des bandes lumineuses sous la surface de l’eau en mouvement&quot;,&quot;labels&quot;:[&quot;0,00 s&quot;,&quot;1,50 s&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyncc_water_wave_t1.png\" alt=\"Deux positions des bandes lumineuses sous la surface de l’eau en mouvement\" loading=\"lazy\" decoding=\"async\"></figure><p>Suivez la crête lumineuse à gauche du centre lorsque la surface bouge. Si son ancienne position reste éclairée, ajoutez des candidats négatifs à cet endroit et vérifiez que l’entraînement est actif. Comparez une requête CPU avec <code>useEma=false</code> au résultat lissé. Si les poids courants réagissent plus vite, réduisez légèrement <code>emaDecay</code> et surveillez le scintillement. Gardez la session pendant l’animation et réinitialisez-la si vous changez de scène.</p>\n",
+      "text": "Choisir un préréglage # Appelez makePresetConfig avec la plus petite boîte qui englobe les récepteurs pendant tout le mouvement. Une boîte qui coupe le sol crée une démarcation nette. Commencez par Balanced . Gardez la caméra et le budget de photons identiques pour comparer les tailles de réseau. Préréglage Niveaux × attributs Taille de hachage Normale Couches × largeur Pas/image Maille Lite 8 × 2 2¹³ XYZ 2 × 16 1 0,030 Balanced 10 × 2 2¹⁴ SH 2 × 32 2 0,025 Ultra 12 × 2 2¹⁵ SH 3 × 64 2 0,022 SH désigne les harmoniques sphériques. La taille de maille s’exprime en unités de la scène. La grille de densité des photons et l’encodage appris des positions ont des réglages distincts. Retrouver un trait lumineux fin # Examinez d’abord les impacts bruts . S’ils sont trop espacés, augmentez le budget de photons avant de réduire density.fineCellSize . En dessous de minFinePhotons , l’estimateur utilise aussi une grille dont la maille est deux fois plus large. Si les pics lumineux plafonnent, comparez le seuil d’entraînement density.maxIrradianceClamp et la limite de sortie space.maxCausticIrradiance . Diagnostiquer les traînées # Suivez la crête lumineuse à gauche du centre lorsque la surface bouge. Si son ancienne position reste éclairée, ajoutez des candidats négatifs à cet endroit et vérifiez que l’entraînement est actif. Comparez une requête CPU avec useEma=false au résultat lissé. Si les poids courants réagissent plus vite, réduisez légèrement emaDecay et surveillez le scintillement. Gardez la session pendant l’animation et réinitialisez-la si vous changez de scène.",
+      "headings": [
+        {
+          "id": "presets",
+          "text": "Choisir un préréglage",
+          "level": 2
+        },
+        {
+          "id": "detail",
+          "text": "Retrouver un trait lumineux fin",
+          "level": 2
+        },
+        {
+          "id": "motion",
+          "text": "Diagnostiquer les traînées",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "presets",
+          "start": 24,
+          "end": 684
+        },
+        {
+          "anchor": "detail",
+          "start": 719,
+          "end": 1106
+        },
+        {
+          "anchor": "motion",
+          "start": 1136,
+          "end": 1585
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyncc_water_wave_t1.png",
+        "assets/cyncc_water_wave_t2.png"
+      ],
+      "links": [
+        "#/fr/overview/inputs"
+      ],
+      "kind": "guide",
+      "revision": "541f7b40d7d2"
+    },
+    {
+      "id": "vulkan",
+      "title": "Enregistrer une image Vulkan",
+      "description": "Dimensionnez les tampons, initialisez les poids et ordonnez les commandes.",
+      "section": "Rendu",
+      "order": 3,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"create\">Créer une session<a class=\"heading-anchor\" href=\"#/fr/vulkan/create\" aria-label=\"Lien vers Créer une session\">#</a></h2><p>Liez <code>cyncc::vk</code> et incluez <code>&lt;cyncc/vk/session.hpp&gt;</code>. Cet extrait suppose une fonction qui renvoie <code>cyncc::Status</code>, un contexte Vulkan CyNNL <code>ctx</code>, une file et un pool de commandes, un volume <code>space</code> et une image de dimensions non nulles. Conservez le contexte jusqu’à la fin des traitements GPU de la session.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>VkNccCreateInfo info<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">info<span class=\"token punctuation\">.</span>config <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">makePresetConfig</span><span class=\"token punctuation\">(</span>cyncc<span class=\"token double-colon punctuation\">::</span>NccPreset<span class=\"token double-colon punctuation\">::</span>Balanced<span class=\"token punctuation\">,</span> space<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">info<span class=\"token punctuation\">.</span>maxPhotons <span class=\"token operator\">=</span> <span class=\"token number\">65536</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">info<span class=\"token punctuation\">.</span>maxNegatives <span class=\"token operator\">=</span> <span class=\"token number\">16384</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">info<span class=\"token punctuation\">.</span>maxQueries <span class=\"token operator\">=</span> width <span class=\"token operator\">*</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">info<span class=\"token punctuation\">.</span>maxRasterWidth <span class=\"token operator\">=</span> width<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">info<span class=\"token punctuation\">.</span>maxRasterHeight <span class=\"token operator\">=</span> height<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\"><span class=\"token keyword\">auto</span> cache <span class=\"token operator\">=</span> cyncc<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">VkNccSession</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>ctx<span class=\"token punctuation\">,</span> info<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>cache<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> session <span class=\"token operator\">=</span> cache<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">auto</span> st <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">resetCache</span><span class=\"token punctuation\">(</span>queue<span class=\"token punctuation\">,</span> pool<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span> <span class=\"token operator\">!</span>st<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> st<span class=\"token punctuation\">;</span></span></code></pre></div><p>Pour le <a href=\"#/fr/queries/inline\">mode par adresse GPU</a>, définissez <code>info.deviceAddressBuffers = true</code> avant la création sur un matériel compatible. Réservez la remise à zéro synchrone à l’initialisation. Pour la programmer ensuite dans un tampon de commandes, réservez une plage <code>StagingRange</code> de taille <code>uploadStagingBytes()</code> et appelez <code>recordResetCache</code>.</p>\n<h2 id=\"frame\">Ordonner les commandes d’une image<a class=\"heading-anchor\" href=\"#/fr/vulkan/frame\" aria-label=\"Lien vers Ordonner les commandes d’une image\">#</a></h2><ol>\n<li>Attendez de pouvoir réutiliser l’emplacement de l’image. Appelez <code>beginFrame(slot)</code> puis <code>recordBeginFrame(cmd)</code>. Ce dernier remet à zéro les compteurs de photons, de candidats négatifs et de requêtes.</li>\n<li>Écrivez les <code>NccPhotonHit</code> dans <code>photonBuffer()</code> et les éventuels candidats dans <code>negativeBuffer()</code>. Mettez leurs compteurs à jour. Respectez la capacité de chaque tampon.</li>\n<li>Rendez les écritures visibles au calcul GPU. Appelez <code>recordTrain(cmd)</code> et vérifiez le statut renvoyé. Cet appel calcule les cibles de densité et enregistre les mises à jour du réseau.</li>\n<li>Choisissez <a href=\"#/fr/queries/queue\">l’évaluation par lot ou dans le shader</a> ou <a href=\"#/fr/raster/layout\">la rastérisation</a>. Soumettez le tampon de commandes depuis le moteur. Synchronisez les accès avant de lire le résultat ou de réutiliser la mémoire.</li>\n</ol>\n<h2 id=\"inspect\">Examiner les données intermédiaires<a class=\"heading-anchor\" href=\"#/fr/vulkan/inspect\" aria-label=\"Lien vers Examiner les données intermédiaires\">#</a></h2><p>Appelez <code>recordResolveTargetsOnly</code> à la place de l’entraînement pour examiner <code>resolvedTrainCountBuffer()</code>, <code>resolvedTrainInputsBuffer()</code> et <code>resolvedTrainTargetsBuffer()</code>. Chaque échantillon comporte six flottants en entrée et trois en sortie. Pour externaliser les shaders, compilez avec <code>CYNCC_EMBED_SPIRV=OFF</code>, chargez les fichiers avec <code>SpirvLibrary::loadDirectory</code> et passez la bibliothèque à <code>info.shaderSource</code>.</p>\n",
+      "text": "Créer une session # Liez cyncc::vk et incluez <cyncc/vk/session.hpp> . Cet extrait suppose une fonction qui renvoie cyncc::Status , un contexte Vulkan CyNNL ctx , une file et un pool de commandes, un volume space et une image de dimensions non nulles. Conservez le contexte jusqu’à la fin des traitements GPU de la session. cpp Copier cyncc :: vk :: VkNccCreateInfo info { } ; info . config = cyncc :: makePresetConfig ( cyncc :: NccPreset :: Balanced , space ) ; info . maxPhotons = 65536 ; info . maxNegatives = 16384 ; info . maxQueries = width * height ; info . maxRasterWidth = width ; info . maxRasterHeight = height ; auto cache = cyncc :: vk :: VkNccSession :: create ( ctx , info ) ; if ( ! cache . ok ( ) ) return cache . status ( ) ; auto & session = cache . value ( ) ; if ( auto st = session . resetCache ( queue , pool ) ; ! st . ok ( ) ) return st ; Pour le mode par adresse GPU , définissez info.deviceAddressBuffers = true avant la création sur un matériel compatible. Réservez la remise à zéro synchrone à l’initialisation. Pour la programmer ensuite dans un tampon de commandes, réservez une plage StagingRange de taille uploadStagingBytes() et appelez recordResetCache . Ordonner les commandes d’une image # Attendez de pouvoir réutiliser l’emplacement de l’image. Appelez beginFrame(slot) puis recordBeginFrame(cmd) . Ce dernier remet à zéro les compteurs de photons, de candidats négatifs et de requêtes. Écrivez les NccPhotonHit dans photonBuffer() et les éventuels candidats dans negativeBuffer() . Mettez leurs compteurs à jour. Respectez la capacité de chaque tampon. Rendez les écritures visibles au calcul GPU. Appelez recordTrain(cmd) et vérifiez le statut renvoyé. Cet appel calcule les cibles de densité et enregistre les mises à jour du réseau. Choisissez l’évaluation par lot ou dans le shader ou la rastérisation . Soumettez le tampon de commandes depuis le moteur. Synchronisez les accès avant de lire le résultat ou de réutiliser la mémoire. Examiner les données intermédiaires # Appelez recordResolveTargetsOnly à la place de l’entraînement pour examiner resolvedTrainCountBuffer() , resolvedTrainInputsBuffer() et resolvedTrainTargetsBuffer() . Chaque échantillon comporte six flottants en entrée et trois en sortie. Pour externaliser les shaders, compilez avec CYNCC_EMBED_SPIRV=OFF , chargez les fichiers avec SpirvLibrary::loadDirectory et passez la bibliothèque à info.shaderSource . cyncc::vk::VkNccCreateInfo info{}; info.config = cyncc::makePresetConfig(cyncc::NccPreset::Balanced, space); info.maxPhotons = 65536; info.maxNegatives = 16384; info.maxQueries = width * height; info.maxRasterWidth = width; info.maxRasterHeight = height; auto cache = cyncc::vk::VkNccSession::create(ctx, info); if (!cache.ok()) return cache.status(); auto& session = cache.value(); if (auto st = session.resetCache(queue, pool); !st.ok()) return st;",
+      "headings": [
+        {
+          "id": "create",
+          "text": "Créer une session",
+          "level": 2
+        },
+        {
+          "id": "frame",
+          "text": "Ordonner les commandes d’une image",
+          "level": 2
+        },
+        {
+          "id": "inspect",
+          "text": "Examiner les données intermédiaires",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11"
+      ],
+      "searchSections": [
+        {
+          "anchor": "create",
+          "start": 20,
+          "end": 1190
+        },
+        {
+          "anchor": "frame",
+          "start": 1228,
+          "end": 1977
+        },
+        {
+          "anchor": "inspect",
+          "start": 2016,
+          "end": 2425
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyncc::vk::VkNccCreateInfo info{};\ninfo.config = cyncc::makePresetConfig(cyncc::NccPreset::Balanced, space);\ninfo.maxPhotons = 65536;\ninfo.maxNegatives = 16384;\ninfo.maxQueries = width * height;\ninfo.maxRasterWidth = width;\ninfo.maxRasterHeight = height;\nauto cache = cyncc::vk::VkNccSession::create(ctx, info);\nif (!cache.ok()) return cache.status();\nauto& session = cache.value();\nif (auto st = session.resetCache(queue, pool); !st.ok()) return st;",
+      "assets": [],
+      "links": [
+        "#/fr/queries/inline",
+        "#/fr/queries/queue",
+        "#/fr/raster/layout"
+      ],
+      "kind": "guide",
+      "revision": "965098f74aee"
+    }
+  ]
+}
