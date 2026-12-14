@@ -7,6 +7,7 @@
 #include "cynnl/core/host_allocator.hpp"
 
 #include <doctest/doctest.h>
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
@@ -185,6 +186,36 @@ TEST_CASE("CpuNccSession converges on dispersive Glass Sphere and Gold Ring card
         CHECK(maxR > 1.5f);
         CHECK(maxR > maxB); // Gold tint reflected onto floor
     }
+}
+
+TEST_CASE("Seeded photon hits keep emission order when chunks finish in reverse") {
+    struct ReverseExecutor final : cynnl::IParallelExecutor {
+        void run(uint32_t count, TaskFn task, void* context) override {
+            for (uint32_t i = count; i > 0u; --i) task(context, i - 1u);
+        }
+        uint32_t concurrency() const noexcept override { return workers; }
+        uint32_t workers = 1u;
+    } executor;
+    struct RestoreExecutor {
+        cynnl::IParallelExecutor* previous = cynnl::parallelExecutor();
+        ~RestoreExecutor() { cynnl::setParallelExecutor(previous); }
+    } restore;
+    cynnl::setParallelExecutor(&executor);
+
+    CausticScene scene;
+    std::vector<NccPhotonHit> serial, reversed;
+    scene.traceCausticPhotons(4099u, 42u, serial);
+    executor.workers = 4u;
+    scene.traceCausticPhotons(4099u, 42u, reversed);
+
+    REQUIRE_FALSE(serial.empty());
+    REQUIRE(serial.size() == reversed.size());
+    const auto sameHit = [](const NccPhotonHit& a, const NccPhotonHit& b) {
+        const auto same = [](Vec3 u, Vec3 v) { return u.x == v.x && u.y == v.y && u.z == v.z; };
+        return a.flags == b.flags && same(a.worldPos, b.worldPos) &&
+               same(a.surfaceNormal, b.surfaceNormal) && same(a.fluxRGB, b.fluxRGB);
+    };
+    CHECK(std::equal(serial.begin(), serial.end(), reversed.begin(), sameHit));
 }
 
 TEST_CASE("Dynamic adaptation when Glass Sphere moves + weightsFrozen + resetCache") {
